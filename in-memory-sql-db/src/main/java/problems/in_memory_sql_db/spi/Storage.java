@@ -10,7 +10,7 @@ import java.util.Map;
 
 public final class Storage {
 
-    private final Map<String, TableStorage> tableStorages;
+    private final Map<String, Table> tableStorages;
 
     public Storage() {
         this.tableStorages = new HashMap<>();
@@ -22,8 +22,8 @@ public final class Storage {
         }
 
         TableMetadata tableMetadata = new TableMetadata(tableName, columnsMetadata);
-        RowStorage rowStorage = new RowStorage();
-        TableStorage tableStorage = new TableStorage(tableMetadata, rowStorage);
-        tableStorages.put(tableName, tableStorage);
+        Rows rows = new Rows();
+        Table table = new Table(tableMetadata, rows);
+        tableStorages.put(tableName, table);
     }
 }

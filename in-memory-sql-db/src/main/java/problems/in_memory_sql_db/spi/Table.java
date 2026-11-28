@@ -17,8 +17,13 @@ public final class Table {
     private final Rows rows;
     private final Map<String, ColumnMetadata> columnsMetadata;
 
-    public Table(TableMetadata tableMetadata, Rows rows) {
-        this.rows = rows;
+    public Table(TableMetadata tableMetadata) {
+        Objects.requireNonNull(tableMetadata, "tableMetadata cannot be null");
+        if (tableMetadata.columnsMetadata().isEmpty()) {
+            throw new InMemorySqlException("At least one column is required");
+        }
+
+        this.rows = new Rows();
         this.columnsMetadata = tableMetadata.columnsMetadata()
                 .stream()
                 .collect(toMap(ColumnMetadata::columnName, identity()));

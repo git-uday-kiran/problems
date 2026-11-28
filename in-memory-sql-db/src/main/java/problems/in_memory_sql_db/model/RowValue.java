@@ -8,7 +8,7 @@ public record RowValue(String columnName, Object value) {
         Objects.requireNonNull(columnName);
     }
 
-    public static RowValue create(String columnName, Object value) {
+    public static RowValue of(String columnName, Object value) {
         return new RowValue(columnName, value);
     }
 }

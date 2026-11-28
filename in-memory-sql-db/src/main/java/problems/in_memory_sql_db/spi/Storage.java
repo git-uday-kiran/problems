@@ -24,6 +24,7 @@ public final class Storage {
         TableMetadata tableMetadata = new TableMetadata(tableName, columnsMetadata);
         Rows rows = new Rows();
         Table table = new Table(tableMetadata, rows);
-        return tableStorages.put(tableName, table);
+        tableStorages.put(tableName, table);
+        return table;
     }
 }

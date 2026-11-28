@@ -9,18 +9,18 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Rows {
 
     private static final String ID_PREFIX = "R-";
-    private final ConcurrentHashMap<String, RowValue> rowValueByIdentifier;
+    private final ConcurrentHashMap<String, Row> rowValueByIdentifier;
 
     public Rows() {
         rowValueByIdentifier = new ConcurrentHashMap<>();
     }
 
-    public void add(RowValue rowValue) {
+    public void add(Row row) {
         String id = IdGenerator.generateId(ID_PREFIX);
-        rowValueByIdentifier.put(id, rowValue);
+        rowValueByIdentifier.put(id, row);
     }
 
-    public List<RowValue> selectAll() {
+    public List<Row> selectAll() {
         return rowValueByIdentifier.values().stream().toList();
     }
 }

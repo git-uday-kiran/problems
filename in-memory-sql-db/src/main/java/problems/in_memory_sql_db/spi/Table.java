@@ -24,25 +24,32 @@ public final class Table {
                 .collect(toMap(ColumnMetadata::columnName, identity()));
     }
 
-    public void insert(RowValue rowValue) {
-        ColumnMetadata columnMetadata = Objects.requireNonNull(columnsMetadata.get(rowValue.columnName()), "Column metadata not found");
-        assertRowValueAgainstColumnMetadata(columnMetadata, rowValue);
-        rows.add(rowValue);
+    public void insert(Row row) {
+        for (RowValue rowValue : row.rowValues()) {
+            ColumnMetadata columnMetadata = getColumnMetadata(rowValue);
+            assertRowValueAgainstColumnMetadata(columnMetadata, rowValue.value());
+        }
+        rows.add(row);
     }
 
-    public List<RowValue> selectAll() {
+    public List<Row> selectAll() {
         return rows.selectAll();
     }
 
-    private static void assertRowValueAgainstColumnMetadata(ColumnMetadata columnMetadata, RowValue rowValue) {
+    private ColumnMetadata getColumnMetadata(RowValue rowValue) {
+        String columnName = rowValue.columnName();
+        return Objects.requireNonNull(columnsMetadata.get(columnName), "Column metadata not found for: " + columnName);
+    }
+
+    private static void assertRowValueAgainstColumnMetadata(ColumnMetadata columnMetadata, Object value) {
         switch (columnMetadata.dataType()) {
             case NUMBER -> {
-                if (!(rowValue.value() instanceof Number)) {
+                if (!(value instanceof Number)) {
                     throw new InMemorySqlException("Row value is not a number");
                 }
             }
             case STRING -> {
-                if (!(rowValue.value() instanceof String)) {
+                if (!(value instanceof String)) {
                     throw new InMemorySqlException("Row value is not a string");
                 }
             }

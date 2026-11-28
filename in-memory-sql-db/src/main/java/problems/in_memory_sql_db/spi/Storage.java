@@ -16,7 +16,7 @@ public final class Storage {
         this.tableStorages = new HashMap<>();
     }
 
-    public synchronized Table addTable(String tableName, LinkedList<ColumnMetadata> columnsMetadata) {
+    public synchronized Table createTable(String tableName, LinkedList<ColumnMetadata> columnsMetadata) {
         if (tableStorages.containsKey(tableName)) {
             throw new InMemorySqlException("Table " + tableName + " already exists");
         }

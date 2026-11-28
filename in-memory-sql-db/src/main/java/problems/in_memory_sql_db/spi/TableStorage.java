@@ -1,4 +1,6 @@
-package problems.in_memory_sql_db.model;
+package problems.in_memory_sql_db.spi;
+
+import problems.in_memory_sql_db.model.TableMetadata;
 
 public final class TableStorage {
 

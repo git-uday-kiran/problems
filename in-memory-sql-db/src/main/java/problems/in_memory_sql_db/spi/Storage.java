@@ -1,6 +1,8 @@
-package problems.in_memory_sql_db.model;
+package problems.in_memory_sql_db.spi;
 
 import problems.in_memory_sql_db.exception.InMemorySqlException;
+import problems.in_memory_sql_db.model.ColumnMetadata;
+import problems.in_memory_sql_db.model.TableMetadata;
 
 import java.util.HashMap;
 import java.util.LinkedList;

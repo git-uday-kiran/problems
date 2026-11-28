@@ -5,6 +5,7 @@ import problems.in_memory_sql_db.model.ColumnMetadata;
 import problems.in_memory_sql_db.model.RowValue;
 import problems.in_memory_sql_db.model.TableMetadata;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -27,6 +28,10 @@ public final class Table {
         ColumnMetadata columnMetadata = Objects.requireNonNull(columnsMetadata.get(rowValue.columnName()), "Column metadata not found");
         assertRowValueAgainstColumnMetadata(columnMetadata, rowValue);
         rows.add(rowValue);
+    }
+
+    public List<RowValue> selectAll() {
+        return rows.selectAll();
     }
 
     private static void assertRowValueAgainstColumnMetadata(ColumnMetadata columnMetadata, RowValue rowValue) {

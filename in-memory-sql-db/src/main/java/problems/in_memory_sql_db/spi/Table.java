@@ -50,7 +50,7 @@ public final class Table {
     }
 
     private void checkConstraints(Row row) {
-        Map<String, Object> givenColumnNameValue = row.rowValues().stream().collect(HashMap::new, (m, rv) -> m.put(rv.columnName(), rv.value()), HashMap::putAll);
+        Map<String, Object> givenColumnNameValue = row.valuesByColumnName();
         for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
             checkConstraints(columnMetadata, givenColumnNameValue.get(columnMetadata.columnName()));
         }
@@ -62,17 +62,26 @@ public final class Table {
 
     public void printAll() {
         List<Row> rows = selectAll();
-        for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
-            System.out.print(columnMetadata.columnName() + "\t");
+
+        StringJoiner output = new StringJoiner("\n");
+        StringJoiner rowJoiner = new StringJoiner("\t");
+
+        Set<String> columnNames = columnsMetadata.keySet();
+        for (String columnName : columnNames) {
+            rowJoiner.add(columnName);
         }
-        System.out.println();
+
+        output.merge(rowJoiner);
         for (Row row : rows) {
-            Collection<RowValue> rowValues = row.rowValues();
-            for (RowValue rowValue : rowValues) {
-                System.out.print(rowValue.value() + "\t");
+            rowJoiner = new StringJoiner("\t");
+            Map<String, Object> valuesByColumnName = row.valuesByColumnName();
+            for (String columnName : columnNames) {
+                rowJoiner.add(String.valueOf(valuesByColumnName.get(columnName)));
             }
-            System.out.println();
+            output.merge(rowJoiner);
         }
+
+        System.out.println(output);
     }
 
     private ColumnMetadata getColumnMetadata(RowValue rowValue) {

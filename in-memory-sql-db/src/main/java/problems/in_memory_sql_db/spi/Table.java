@@ -50,6 +50,10 @@ public final class Table {
         rows.add(rowId.incrementAndGet(), row);
     }
 
+    public void delete(Filter filter) {
+        rows.remove(filter);
+    }
+
     public List<Row> select(Filter filter) {
         return rows.selectAll().stream()
                 .filter(filter::matches)

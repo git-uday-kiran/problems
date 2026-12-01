@@ -1,5 +1,7 @@
 package problems.in_memory_sql_db.spi;
 
+import problems.in_memory_sql_db.spi.filter.Filter;
+
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -15,8 +17,8 @@ final class Rows {
         rowValueByIdentifier.put(id, row);
     }
 
-    void remove(Long id) {
-        rowValueByIdentifier.remove(id);
+    void remove(Filter filter) {
+        rowValueByIdentifier.values().removeIf(filter::matches);
     }
 
     List<Row> selectAll() {

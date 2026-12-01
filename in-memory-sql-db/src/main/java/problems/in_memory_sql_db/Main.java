@@ -40,7 +40,7 @@ public class Main {
         students.tryInsert(Row.with(
                 RowValue.of(KEY_STUDENT_NAME, null),
                 RowValue.of(KEY_MARKS, 20),
-                RowValue.of(KEY_GPA_PERCENTAGE, 900)
+                RowValue.of(KEY_GPA_PERCENTAGE, 70)
         ));
 
         students.tryInsert(Row.with(
@@ -61,7 +61,7 @@ public class Main {
 
     private static LinkedList<ColumnMetadata> getColumnMetadata() {
         LinkedList<ColumnMetadata> columns = new LinkedList<>();
-        columns.add(new ColumnMetadata(KEY_STUDENT_NAME, DataType.STRING, List.of(required(), maxLengthOf(20))));
+        columns.add(new ColumnMetadata(KEY_STUDENT_NAME, DataType.STRING, List.of(maxLengthOf(20))));
         columns.add(new ColumnMetadata(KEY_MARKS, DataType.INT, List.of(required(), rangeOf(0, 150))));
         columns.add(new ColumnMetadata(KEY_GPA_PERCENTAGE, DataType.INT, List.of(required(), rangeOf(1, 100))));
         return columns;

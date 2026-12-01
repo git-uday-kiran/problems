@@ -17,6 +17,8 @@ final class Rows {
     }
 
     List<Row> selectAll() {
-        return rowValueByIdentifier.values().stream().toList();
+        return rowValueByIdentifier.keySet().stream().sorted()
+                .map(rowValueByIdentifier::get)
+                .toList();
     }
 }

@@ -58,7 +58,7 @@ public final class Table {
     }
 
     public void delete(Filter filter) {
-        rows.remove(filter);
+        select(filter).forEach(rows::remove);
     }
 
     public List<Row> select(Filter filter) {

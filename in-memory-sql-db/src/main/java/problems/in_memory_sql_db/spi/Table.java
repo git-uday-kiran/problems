@@ -6,6 +6,7 @@ import problems.in_memory_sql_db.model.DataType;
 import problems.in_memory_sql_db.model.RowValue;
 import problems.in_memory_sql_db.model.TableMetadata;
 import problems.in_memory_sql_db.spi.constraints.Constraint;
+import problems.in_memory_sql_db.spi.filter.Filter;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
@@ -54,6 +55,12 @@ public final class Table {
         for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
             checkConstraints(columnMetadata, givenColumnNameValue.get(columnMetadata.columnName()));
         }
+    }
+
+    public List<Row> select(Filter filter) {
+        return rows.selectAll().stream()
+                .filter(filter::matches)
+                .toList();
     }
 
     public List<Row> selectAll() {

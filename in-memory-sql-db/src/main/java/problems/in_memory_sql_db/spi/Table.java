@@ -54,6 +54,15 @@ public final class Table {
         select(filter).forEach(rows::remove);
     }
 
+    public void update(Filter filter, Map<String, Object> updateValues) {
+        if (updateValues == null) {
+            throw new InMemorySqlException("Update values are null");
+        }
+        select(filter).stream()
+                .map(Row::id)
+                .forEach(id -> rows.updateRow(id, updateValues));
+    }
+
     public List<Row> select(Filter filter) {
         return rows.selectAll().stream()
                 .filter(filter::matches)

@@ -47,9 +47,7 @@ public final class Table {
     private void checkConstraints(Row row) {
         Map<String, Object> givenColumnNameValue = row.rowValues().stream().collect(toMap(RowValue::columnName, RowValue::value));
         for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
-            if (givenColumnNameValue.containsKey(columnMetadata.columnName())) {
-                checkConstraints(columnMetadata, givenColumnNameValue.get(columnMetadata.columnName()));
-            }
+            checkConstraints(columnMetadata, givenColumnNameValue.get(columnMetadata.columnName()));
         }
     }
 

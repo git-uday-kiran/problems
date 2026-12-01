@@ -5,15 +5,18 @@ import java.util.concurrent.ConcurrentHashMap;
 
 final class Rows {
 
-    private static final String ID_PREFIX = "R-";
-    private final ConcurrentHashMap<String, Row> rowValueByIdentifier;
+    private final ConcurrentHashMap<Long, Row> rowValueByIdentifier;
 
     Rows() {
         rowValueByIdentifier = new ConcurrentHashMap<>();
     }
 
     void add(Long id, Row row) {
-        rowValueByIdentifier.put(ID_PREFIX + id, row);
+        rowValueByIdentifier.put(id, row);
+    }
+
+    void remove(Long id) {
+        rowValueByIdentifier.remove(id);
     }
 
     List<Row> selectAll() {

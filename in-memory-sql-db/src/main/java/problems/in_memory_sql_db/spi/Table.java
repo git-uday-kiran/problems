@@ -42,7 +42,7 @@ public final class Table {
     }
 
     private void checkConstraints(Row row) {
-        Map<String, Object> givenColumnNameValue = row.rowValues().stream().collect(HashMap::new, (m, rv) -> m.put(rv.columnName(), rv.value()), HashMap::putAll)
+        Map<String, Object> givenColumnNameValue = row.rowValues().stream().collect(HashMap::new, (m, rv) -> m.put(rv.columnName(), rv.value()), HashMap::putAll);
         for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
             checkConstraints(columnMetadata, givenColumnNameValue.get(columnMetadata.columnName()));
         }

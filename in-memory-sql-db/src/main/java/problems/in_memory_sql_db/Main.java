@@ -1,6 +1,5 @@
 package problems.in_memory_sql_db;
 
-import problems.in_memory_sql_db.exception.InMemorySqlException;
 import problems.in_memory_sql_db.model.ColumnMetadata;
 import problems.in_memory_sql_db.model.DataType;
 import problems.in_memory_sql_db.model.RowValue;
@@ -27,15 +26,35 @@ public class Main {
         LinkedList<ColumnMetadata> columns = getColumnMetadata();
         Table students = storage.createTable(KEY_STUDENTS, columns);
 
-        try {
-            students.insert(Row.with(
-                    RowValue.of(KEY_STUDENT_NAME, "Uday"),
-                    RowValue.of(KEY_MARKS, 92),
-                    RowValue.of(KEY_GPA_PERCENTAGE, 90)
-            ));
-        } catch (InMemorySqlException exception) {
-            System.out.println("Rejected: " + exception.getMessage());
-        }
+        students.insert(Row.with(
+                RowValue.of(KEY_STUDENT_NAME, "Uday"),
+                RowValue.of(KEY_MARKS, 92),
+                RowValue.of(KEY_GPA_PERCENTAGE, 90)
+        ));
+
+        students.tryInsert(Row.with(
+                RowValue.of(KEY_STUDENT_NAME, "John"),
+                RowValue.of(KEY_MARKS, 80),
+                RowValue.of(KEY_GPA_PERCENTAGE, 900)
+        ));
+
+        students.tryInsert(Row.with(
+                RowValue.of(KEY_STUDENT_NAME, null),
+                RowValue.of(KEY_MARKS, 20),
+                RowValue.of(KEY_GPA_PERCENTAGE, 900)
+        ));
+
+        students.tryInsert(Row.with(
+                RowValue.of(KEY_STUDENT_NAME, "John"),
+                RowValue.of(KEY_MARKS, 200),
+                RowValue.of(KEY_GPA_PERCENTAGE, 900)
+        ));
+
+        students.tryInsert(Row.with(
+                RowValue.of(KEY_STUDENT_NAME, "Gagan"),
+                RowValue.of(KEY_MARKS, 20),
+                RowValue.of(KEY_GPA_PERCENTAGE, 80)
+        ));
 
         students.selectAll();
         students.printAll();

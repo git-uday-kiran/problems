@@ -32,6 +32,14 @@ public final class Table {
         this.rowId = new AtomicLong(0);
     }
 
+    public void tryInsert(Row row) {
+        try {
+            insert(row);
+        } catch (InMemorySqlException exception) {
+            System.out.println("Rejected: " + exception.getMessage());
+        }
+    }
+
     public void insert(Row row) {
         for (RowValue rowValue : row.rowValues()) {
             ColumnMetadata columnMetadata = getColumnMetadata(rowValue);

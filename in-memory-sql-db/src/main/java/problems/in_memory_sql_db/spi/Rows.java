@@ -1,7 +1,5 @@
 package problems.in_memory_sql_db.spi;
 
-import problems.in_memory_sql_db.helper.IdGenerator;
-
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -14,9 +12,8 @@ public final class Rows {
         rowValueByIdentifier = new ConcurrentHashMap<>();
     }
 
-    public void add(Row row) {
-        String id = IdGenerator.generateId(ID_PREFIX);
-        rowValueByIdentifier.put(id, row);
+    public void add(Long id, Row row) {
+        rowValueByIdentifier.put(ID_PREFIX + id, row);
     }
 
     public List<Row> selectAll() {

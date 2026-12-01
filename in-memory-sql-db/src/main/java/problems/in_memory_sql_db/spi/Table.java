@@ -5,10 +5,13 @@ import problems.in_memory_sql_db.model.ColumnMetadata;
 import problems.in_memory_sql_db.model.DataType;
 import problems.in_memory_sql_db.model.RowValue;
 import problems.in_memory_sql_db.model.TableMetadata;
+import problems.in_memory_sql_db.spi.constraints.Constraint;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
@@ -16,6 +19,7 @@ import static java.util.stream.Collectors.toMap;
 public final class Table {
 
     private final Rows rows;
+    private final AtomicLong rowId;
     private final Map<String, ColumnMetadata> columnsMetadata;
 
     public Table(TableMetadata tableMetadata) {
@@ -28,6 +32,7 @@ public final class Table {
         this.columnsMetadata = tableMetadata.columnsMetadata()
                 .stream()
                 .collect(toMap(ColumnMetadata::columnName, identity()));
+        this.rowId = new AtomicLong(0);
     }
 
     public void insert(Row row) {
@@ -35,11 +40,26 @@ public final class Table {
             ColumnMetadata columnMetadata = getColumnMetadata(rowValue);
             assertRowValueAgainstColumnMetadata(columnMetadata, rowValue.value());
         }
-        rows.add(row);
+        rows.add(rowId.incrementAndGet(), row);
     }
 
     public List<Row> selectAll() {
         return rows.selectAll();
+    }
+
+    public void printAll() {
+        List<Row> rows = selectAll();
+        for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
+            System.out.print(columnMetadata.columnName() + "\t");
+        }
+        System.out.println();
+        for (Row row : rows) {
+            Collection<RowValue> rowValues = row.rowValues();
+            for (RowValue rowValue : rowValues) {
+                System.out.print(rowValue.value() + "\t");
+            }
+            System.out.println();
+        }
     }
 
     private ColumnMetadata getColumnMetadata(RowValue rowValue) {
@@ -49,8 +69,15 @@ public final class Table {
 
     private static void assertRowValueAgainstColumnMetadata(ColumnMetadata columnMetadata, Object value) {
         DataType dataType = columnMetadata.dataType();
+        String columnName = columnMetadata.columnName();
+
         if (!dataType.accepts(value)) {
-            throw new InMemorySqlException(columnMetadata.columnName() + " value is not a type of " + dataType);
+            throw new InMemorySqlException(columnName + " value is not a type of " + dataType);
+        }
+
+        List<Constraint> constraints = columnMetadata.constraints();
+        for (Constraint constraint : constraints) {
+            constraint.check(columnName, value);
         }
     }
 }

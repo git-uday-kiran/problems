@@ -50,13 +50,6 @@ public final class Table {
         rows.add(rowId.incrementAndGet(), row);
     }
 
-    private void checkConstraints(Row row) {
-        Map<String, Object> givenColumnNameValue = row.valuesByColumnName();
-        for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
-            checkConstraints(columnMetadata, givenColumnNameValue.get(columnMetadata.columnName()));
-        }
-    }
-
     public List<Row> select(Filter filter) {
         return rows.selectAll().stream()
                 .filter(filter::matches)
@@ -99,6 +92,13 @@ public final class Table {
     private ColumnMetadata getColumnMetadata(RowValue rowValue) {
         String columnName = rowValue.columnName();
         return Objects.requireNonNull(columnsMetadata.get(columnName), "Column metadata not found for: " + columnName);
+    }
+
+    private void checkConstraints(Row row) {
+        Map<String, Object> givenColumnNameValue = row.valuesByColumnName();
+        for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
+            checkConstraints(columnMetadata, givenColumnNameValue.get(columnMetadata.columnName()));
+        }
     }
 
     private static void checkExpectedRowValuesDataType(ColumnMetadata columnMetadata, Object value) {

@@ -38,9 +38,19 @@ public final class Table {
     public void insert(Row row) {
         for (RowValue rowValue : row.rowValues()) {
             ColumnMetadata columnMetadata = getColumnMetadata(rowValue);
-            assertRowValueAgainstColumnMetadata(columnMetadata, rowValue.value());
+            checkExpectedRowValuesDataType(columnMetadata, rowValue.value());
         }
+        checkConstraints(row);
         rows.add(rowId.incrementAndGet(), row);
+    }
+
+    private void checkConstraints(Row row) {
+        Map<String, Object> givenColumnNameValue = row.rowValues().stream().collect(toMap(RowValue::columnName, RowValue::value));
+        for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
+            if (givenColumnNameValue.containsKey(columnMetadata.columnName())) {
+                checkConstraints(columnMetadata, givenColumnNameValue.get(columnMetadata.columnName()));
+            }
+        }
     }
 
     public List<Row> selectAll() {
@@ -67,17 +77,19 @@ public final class Table {
         return Objects.requireNonNull(columnsMetadata.get(columnName), "Column metadata not found for: " + columnName);
     }
 
-    private static void assertRowValueAgainstColumnMetadata(ColumnMetadata columnMetadata, Object value) {
+    private static void checkExpectedRowValuesDataType(ColumnMetadata columnMetadata, Object value) {
         DataType dataType = columnMetadata.dataType();
         String columnName = columnMetadata.columnName();
 
-        if (!dataType.accepts(value)) {
+        if (value != null && !dataType.accepts(value)) {
             throw new InMemorySqlException(columnName + " value is not a type of " + dataType);
         }
+    }
 
+    private static void checkConstraints(ColumnMetadata columnMetadata, Object value) {
         List<Constraint> constraints = columnMetadata.constraints();
         for (Constraint constraint : constraints) {
-            constraint.check(columnName, value);
+            constraint.check(columnMetadata.columnName(), value);
         }
     }
 }

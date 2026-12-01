@@ -9,6 +9,7 @@ import problems.in_memory_sql_db.spi.Table;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 import static problems.in_memory_sql_db.spi.constraints.Constraints.*;
 import static problems.in_memory_sql_db.spi.filter.Filters.*;
@@ -63,6 +64,9 @@ public class Main {
         students.print(students.select(all()));
 
         students.delete(eq(KEY_STUDENT_NAME, null));
+        students.printAll();
+
+        students.update(eq(KEY_STUDENT_NAME, "Gagan"), Map.of(KEY_MARKS, 100));
         students.printAll();
     }
 

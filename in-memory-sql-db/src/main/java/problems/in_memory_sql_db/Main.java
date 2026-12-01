@@ -6,6 +6,7 @@ import problems.in_memory_sql_db.model.RowValue;
 import problems.in_memory_sql_db.spi.Row;
 import problems.in_memory_sql_db.spi.Storage;
 import problems.in_memory_sql_db.spi.Table;
+import problems.in_memory_sql_db.spi.filter.Filters;
 
 import java.util.LinkedList;
 import java.util.List;

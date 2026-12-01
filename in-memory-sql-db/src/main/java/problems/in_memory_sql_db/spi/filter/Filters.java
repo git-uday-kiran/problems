@@ -5,18 +5,18 @@ import java.util.Objects;
 
 public final class Filters {
 
-    static Filter eq(String columnName, Object value) {
+    public static Filter eq(String columnName, Object value) {
         return row -> {
             Object rowColumnValue = row.valuesByColumnName().get(columnName);
             return Objects.equals(rowColumnValue, value);
         };
     }
 
-    static Filter all() {
+    public static Filter all() {
         return row -> true;
     }
 
-    static Filter and(Filter... filters) {
+    public static Filter and(Filter... filters) {
         return row -> Arrays.stream(filters).allMatch(filter -> filter.matches(row));
     }
 

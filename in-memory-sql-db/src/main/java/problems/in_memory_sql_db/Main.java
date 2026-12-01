@@ -61,6 +61,9 @@ public class Main {
         students.print(students.select(and(eq(KEY_MARKS, 20), eq(KEY_GPA_PERCENTAGE, 80))));
         students.print(students.select(or(eq(KEY_GPA_PERCENTAGE, 80), eq(KEY_GPA_PERCENTAGE, 90))));
         students.print(students.select(all()));
+
+        students.delete(eq(KEY_STUDENT_NAME, null));
+        students.printAll();
     }
 
     private static LinkedList<ColumnMetadata> getColumnMetadata() {

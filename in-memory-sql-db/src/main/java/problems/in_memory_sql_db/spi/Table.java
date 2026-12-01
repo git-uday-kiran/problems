@@ -7,10 +7,7 @@ import problems.in_memory_sql_db.model.RowValue;
 import problems.in_memory_sql_db.model.TableMetadata;
 import problems.in_memory_sql_db.spi.constraints.Constraint;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static java.util.function.Function.identity;
@@ -45,7 +42,7 @@ public final class Table {
     }
 
     private void checkConstraints(Row row) {
-        Map<String, Object> givenColumnNameValue = row.rowValues().stream().collect(toMap(RowValue::columnName, RowValue::value));
+        Map<String, Object> givenColumnNameValue = row.rowValues().stream().collect(HashMap::new, (m, rv) -> m.put(rv.columnName(), rv.value()), HashMap::putAll)
         for (ColumnMetadata columnMetadata : columnsMetadata.values()) {
             checkConstraints(columnMetadata, givenColumnNameValue.get(columnMetadata.columnName()));
         }

@@ -6,12 +6,12 @@ import problems.in_memory_sql_db.model.RowValue;
 import problems.in_memory_sql_db.spi.Row;
 import problems.in_memory_sql_db.spi.Storage;
 import problems.in_memory_sql_db.spi.Table;
-import problems.in_memory_sql_db.spi.filter.Filters;
 
 import java.util.LinkedList;
 import java.util.List;
 
 import static problems.in_memory_sql_db.spi.constraints.Constraints.*;
+import static problems.in_memory_sql_db.spi.filter.Filters.*;
 
 public class Main {
 
@@ -56,8 +56,11 @@ public class Main {
                 RowValue.of(KEY_GPA_PERCENTAGE, 80)
         ));
 
-        students.selectAll();
         students.printAll();
+        students.print(students.select(eq(KEY_MARKS, 20)));
+        students.print(students.select(and(eq(KEY_MARKS, 20), eq(KEY_GPA_PERCENTAGE, 80))));
+        students.print(students.select(or(eq(KEY_GPA_PERCENTAGE, 80), eq(KEY_GPA_PERCENTAGE, 90))));
+        students.print(students.select(all()));
     }
 
     private static LinkedList<ColumnMetadata> getColumnMetadata() {

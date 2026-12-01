@@ -69,7 +69,10 @@ public final class Table {
 
     public void printAll() {
         List<Row> rows = selectAll();
+        print(rows);
+    }
 
+    public void print(List<Row> rows) {
         StringJoiner output = new StringJoiner("\n");
         StringJoiner rowJoiner = new StringJoiner("\t");
 
@@ -88,7 +91,9 @@ public final class Table {
             output.merge(rowJoiner);
         }
 
+        System.out.println("----------------------------------");
         System.out.println(output);
+        System.out.println();
     }
 
     private ColumnMetadata getColumnMetadata(RowValue rowValue) {

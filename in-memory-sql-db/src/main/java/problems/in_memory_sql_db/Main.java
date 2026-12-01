@@ -23,8 +23,8 @@ public class Main {
 
         LinkedList<ColumnMetadata> columns = new LinkedList<>();
         columns.add(new ColumnMetadata(KEY_STUDENT_NAME, DataType.STRING));
-        columns.add(new ColumnMetadata(KEY_MARKS, DataType.NUMBER));
-        columns.add(new ColumnMetadata(KEY_GPA, DataType.NUMBER));
+        columns.add(new ColumnMetadata(KEY_MARKS, DataType.INT));
+        columns.add(new ColumnMetadata(KEY_GPA, DataType.INT));
 
         Table students = storage.createTable(KEY_STUDENTS, columns);
         students.insert(Row.with(

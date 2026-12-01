@@ -2,6 +2,7 @@ package problems.in_memory_sql_db.spi;
 
 import problems.in_memory_sql_db.exception.InMemorySqlException;
 import problems.in_memory_sql_db.model.ColumnMetadata;
+import problems.in_memory_sql_db.model.DataType;
 import problems.in_memory_sql_db.model.RowValue;
 import problems.in_memory_sql_db.model.TableMetadata;
 
@@ -47,17 +48,9 @@ public final class Table {
     }
 
     private static void assertRowValueAgainstColumnMetadata(ColumnMetadata columnMetadata, Object value) {
-        switch (columnMetadata.dataType()) {
-            case NUMBER -> {
-                if (!(value instanceof Number)) {
-                    throw new InMemorySqlException("Row value is not a number");
-                }
-            }
-            case STRING -> {
-                if (!(value instanceof String)) {
-                    throw new InMemorySqlException("Row value is not a string");
-                }
-            }
+        DataType dataType = columnMetadata.dataType();
+        if (!dataType.accepts(value)) {
+            throw new InMemorySqlException(columnMetadata.columnName() + " value is not a type of " + dataType);
         }
     }
 }

@@ -50,13 +50,6 @@ public final class Table {
         rows.add(resolveRowForInsertion(row));
     }
 
-    private Row resolveRowForInsertion(Row row) {
-        if (row.id() == null) {
-            return new Row("R-" + rowId.incrementAndGet(), row.rowValues());
-        }
-        return row;
-    }
-
     public void delete(Filter filter) {
         select(filter).forEach(rows::remove);
     }
@@ -100,6 +93,13 @@ public final class Table {
         System.out.println("----------------------------------");
         System.out.println(output);
         System.out.println();
+    }
+
+    private Row resolveRowForInsertion(Row row) {
+        if (row.id() == null) {
+            return new Row("R-" + rowId.incrementAndGet(), row.rowValues());
+        }
+        return row;
     }
 
     private ColumnMetadata getColumnMetadata(RowValue rowValue) {

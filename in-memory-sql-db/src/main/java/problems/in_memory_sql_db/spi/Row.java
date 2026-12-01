@@ -4,7 +4,7 @@ import problems.in_memory_sql_db.model.RowValue;
 
 import java.util.*;
 
-public record Row(Collection<RowValue> rowValues) {
+public record Row(String id, Collection<RowValue> rowValues) {
     public Row {
         Objects.requireNonNull(rowValues);
     }
@@ -15,6 +15,6 @@ public record Row(Collection<RowValue> rowValues) {
     }
 
     public static Row with(RowValue... rowValues) {
-        return new Row(Arrays.stream(rowValues).toList());
+        return new Row(null, Arrays.stream(rowValues).toList());
     }
 }

@@ -47,7 +47,14 @@ public final class Table {
             checkExpectedRowValuesDataType(columnMetadata, rowValue.value());
         }
         checkConstraints(row);
-        rows.add(rowId.incrementAndGet(), row);
+        rows.add(resolveRowForInsertion(row));
+    }
+
+    private Row resolveRowForInsertion(Row row) {
+        if (row.id() == null) {
+            return new Row("R-" + rowId.incrementAndGet(), row.rowValues());
+        }
+        return row;
     }
 
     public void delete(Filter filter) {
@@ -74,6 +81,7 @@ public final class Table {
         StringJoiner rowJoiner = new StringJoiner("\t");
 
         Set<String> columnNames = columnsMetadata.keySet();
+        rowJoiner.add("ID");
         for (String columnName : columnNames) {
             rowJoiner.add(columnName);
         }
@@ -81,6 +89,7 @@ public final class Table {
         output.merge(rowJoiner);
         for (Row row : rows) {
             rowJoiner = new StringJoiner("\t");
+            rowJoiner.add(row.id());
             Map<String, Object> valuesByColumnName = row.valuesByColumnName();
             for (String columnName : columnNames) {
                 rowJoiner.add(String.valueOf(valuesByColumnName.get(columnName)));

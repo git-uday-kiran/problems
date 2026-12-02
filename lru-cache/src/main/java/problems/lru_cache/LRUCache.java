@@ -70,25 +70,19 @@ public final class LRUCache<T> implements Cache<T> {
         Objects.requireNonNull(key, "key must not be null");
         Objects.requireNonNull(value, "value must not be null");
 
-        storage.compute(key, (k, v) -> {
-            if (v == null) {
-                checkStorageSizeAndShrink();
-            }
-            KeyData<T> keyData = new KeyData<>(value, expireMillis);
-            markLastUsed(key);
-            return keyData;
-        });
+        lruLock.lock();
+        try {
+            storage.put(key, new KeyData<>(value, expireMillis));
+            checkStorageSizeAndShrink();
+        } finally {
+            lruLock.unlock();
+        }
     }
 
     private void checkStorageSizeAndShrink() {
         if (storage.size() >= capacity) {
-            String lruKey = withLRULock(lruKeys::removeFirst);
-            storage.remove(lruKey);
+            storage.pollFirstEntry();
         }
-    }
-
-    private void markLastUsed(String key) {
-        withLRULock(key, lruKeys::addLast);
     }
 
     private void withLRULock(String key, Consumer<String> action) {

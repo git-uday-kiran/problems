@@ -91,6 +91,10 @@ public final class LRUCache<T> implements Cache<T> {
         }
     }
 
+    public int size() {
+        return storage.size();
+    }
+
     @Override
     public void close() {
         sweeper.close();

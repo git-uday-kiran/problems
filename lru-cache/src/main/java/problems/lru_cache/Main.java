@@ -70,7 +70,7 @@ public class Main {
             System.out.println("terminatedPool2 = " + terminatedPool2);
 
             System.out.println("size = " + cache1.size() + " (must be <= 10)");
-            sleep(10);
+            sleep(15);
             System.out.println("size = " + cache2.size() + " (must be 0)");
         }
     }

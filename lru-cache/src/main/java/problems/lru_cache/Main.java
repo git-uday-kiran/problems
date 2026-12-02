@@ -6,15 +6,14 @@ import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 public class Main {
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
 //        test1();
         test2();
     }
 
-    private static void test2() throws InterruptedException {
+    private static void test2() {
         System.out.println("Started test2...");
         try (LRUCache<Integer> cache1 = new LRUCache<>(10, Clock.systemDefaultZone());
              LRUCache<Integer> cache2 = new LRUCache<>(10, Clock.systemDefaultZone());
@@ -60,14 +59,6 @@ public class Main {
                 sleep(1);
             }
             System.out.println("\rCount: " + counter.getCount());
-
-            pool1.shutdown();
-            pool2.shutdown();
-            boolean terminatedPool1 = pool1.awaitTermination(1, TimeUnit.DAYS);
-            boolean terminatedPool2 = pool2.awaitTermination(1, TimeUnit.DAYS);
-
-            System.out.println("terminatedPool1 = " + terminatedPool1);
-            System.out.println("terminatedPool2 = " + terminatedPool2);
 
             System.out.println("size = " + cache1.size() + " (must be <= 10)");
             sleep(15);

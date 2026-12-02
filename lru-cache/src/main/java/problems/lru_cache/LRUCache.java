@@ -86,7 +86,7 @@ public final class LRUCache<T> implements Cache<T> {
     }
 
     private void checkStorageSizeAndShrink() {
-        if (storage.size() >= capacity) {
+        if (storage.size() > capacity) {
             storage.pollFirstEntry();
         }
     }

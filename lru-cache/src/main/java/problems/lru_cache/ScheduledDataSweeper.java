@@ -6,7 +6,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.Predicate;
 
 public final class ScheduledDataSweeper<T> implements ExpiredDataSweeper<Map<String, KeyData<T>>>, AutoCloseable, Runnable {
 
@@ -28,6 +27,7 @@ public final class ScheduledDataSweeper<T> implements ExpiredDataSweeper<Map<Str
         sweepLock.lock();
         try {
             data.values().removeIf(v -> v.isExpired(clock));
+        } catch (Exception ignored) {
         } finally {
             sweepLock.unlock();
         }

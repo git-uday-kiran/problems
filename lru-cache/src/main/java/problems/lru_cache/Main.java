@@ -3,7 +3,10 @@ package problems.lru_cache;
 
 import java.time.Clock;
 import java.time.Duration;
-import java.util.concurrent.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -12,6 +15,7 @@ public class Main {
     }
 
     private static void test2() throws InterruptedException {
+        System.out.println("Started test2...");
         try (LRUCache<Integer> cache1 = new LRUCache<>(10, Clock.systemDefaultZone());
              LRUCache<Integer> cache2 = new LRUCache<>(10, Clock.systemDefaultZone());
              ExecutorService pool1 = Executors.newFixedThreadPool(10);
@@ -19,6 +23,7 @@ public class Main {
 
             CountDownLatch latch1 = new CountDownLatch(10000);
             CountDownLatch latch2 = new CountDownLatch(10000);
+            CountDownLatch counter = new CountDownLatch(20000);
 
             for (int i = 0; i < 10_000; i++) {
                 int n = i;
@@ -31,6 +36,7 @@ public class Main {
                         latch1.await();
                         cache1.set(setKey, n);
                         cache1.get(getKey);
+                        counter.countDown();
                     } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
@@ -41,11 +47,17 @@ public class Main {
                     try {
                         latch2.await();
                         cache2.set(setKey, n, Duration.ofSeconds(n % 10));
+                        counter.countDown();
                     } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
                 });
+            }
 
+            System.out.println("Submitted all tasks");
+            while (counter.getCount() != 0) {
+                System.out.print("\rCount: " + counter.getCount());
+                sleep(1);
             }
 
             boolean terminatedPool1 = pool1.awaitTermination(1, TimeUnit.DAYS);

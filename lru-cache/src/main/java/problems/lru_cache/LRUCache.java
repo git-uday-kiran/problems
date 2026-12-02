@@ -37,7 +37,12 @@ public final class LRUCache<T> implements Cache<T> {
 
         lruLock.lock();
         try {
-            return Optional.ofNullable(storage.get(key)).map(KeyData::value);
+            KeyData<T> keyValue = storage.get(key);
+            if (keyValue.isExpired(clock)) {
+                storage.remove(key);
+                return Optional.empty();
+            }
+            return Optional.of(keyValue.value());
         } finally {
             lruLock.unlock();
         }

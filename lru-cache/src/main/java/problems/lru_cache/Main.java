@@ -61,6 +61,8 @@ public class Main {
             }
             System.out.println("\rCount: " + counter.getCount());
 
+            pool1.shutdown();
+            pool2.shutdown();
             boolean terminatedPool1 = pool1.awaitTermination(1, TimeUnit.DAYS);
             boolean terminatedPool2 = pool2.awaitTermination(1, TimeUnit.DAYS);
 
@@ -69,7 +71,7 @@ public class Main {
 
             System.out.println("size = " + cache1.size() + " (must be <= 10)");
             sleep(10);
-            System.out.println("size = " + cache2.size() + " (must be 0");
+            System.out.println("size = " + cache2.size() + " (must be 0)");
         }
     }
 

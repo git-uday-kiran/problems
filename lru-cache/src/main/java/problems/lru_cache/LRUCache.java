@@ -60,10 +60,12 @@ public final class LRUCache<T> implements Cache<T> {
     @Override
     public void remove(String key) {
         Objects.requireNonNull(key, "key cannot be null");
-        storage.compute(key, (k, v) -> {
-            withLRULock(key, lruKeys::remove);
-            return null;
-        });
+        lruLock.lock();
+        try {
+            storage.remove(key);
+        } finally {
+            lruLock.unlock();
+        }
     }
 
     private void set(String key, T value, long expireMillis) {

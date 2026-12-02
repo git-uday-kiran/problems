@@ -38,7 +38,7 @@ public final class ScheduledDataSweeper<T> implements ExpiredDataSweeper<Map<Str
         if (isSweepStarted) {
             throw new IllegalStateException("Sweeper is already started");
         }
-        int seconds = 5;
+        int seconds = 3;
         executorService.scheduleWithFixedDelay(() -> sweep(this.data), 0, seconds, TimeUnit.SECONDS);
         isSweepStarted = true;
     }

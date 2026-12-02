@@ -3,22 +3,19 @@ package problems.lru_cache;
 import java.math.BigInteger;
 import java.time.Clock;
 import java.time.Duration;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public final class LRUCache<T> implements Cache<T> {
 
-    private final int capacity;
     private final Clock clock;
-    private final ConcurrentHashMap<String, KeyData<T>> storage;
-
-    private final ReentrantLock lruLock;
-    private final LinkedHashSet<String> lruKeys;
+    private final int capacity;
+    private final LinkedHashMap<String, KeyData<T>> storage;
+    private final ReentrantReadWriteLock lruLock;
 
     private final ScheduledDataSweeper<T> sweeper;
 
@@ -28,29 +25,23 @@ public final class LRUCache<T> implements Cache<T> {
         }
         Objects.requireNonNull(clock, "Clock must not be null");
 
-        this.capacity = capacity;
         this.clock = clock;
-        this.storage = new ConcurrentHashMap<>();
-        this.lruKeys = new LinkedHashSet<>();
-        this.lruLock = new ReentrantLock();
-        sweeper = new ScheduledDataSweeper<>(clock, storage, lruKeys::remove);
+        this.capacity = capacity;
+        this.storage = new LinkedHashMap<>(Math.min(16, capacity), 0.75f, true);
+        this.lruLock = new ReentrantReadWriteLock();
+//        sweeper = new ScheduledDataSweeper<>(clock, storage, storage::remove);
     }
 
     @Override
     public Optional<T> get(String key) {
         Objects.requireNonNull(key, "key cannot be null");
-        KeyData<T> value = storage.compute(key, (k, v) -> {
-            if (v == null) {
-                return null;
-            }
-            markLastUsed(key);
-            return v;
-        });
-        if (value != null && value.isExpired(clock)) {
-            remove(key);
-            return Optional.empty();
+
+        lruLock.readLock().lock();
+        try {
+            return Optional.ofNullable(storage.get(key)).map(KeyData::value);
+        } finally {
+            lruLock.readLock().unlock();
         }
-        return Optional.ofNullable(value).map(KeyData::value);
     }
 
     @Override

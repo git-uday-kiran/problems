@@ -1,44 +1,50 @@
 package problems.lru_cache;
 
 import java.time.Clock;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Predicate;
 
-public final class ScheduledDataSweeper<T> implements ExpiredDataSweeper<ConcurrentHashMap<String, KeyData<T>>>, AutoCloseable {
+public final class ScheduledDataSweeper<T> implements ExpiredDataSweeper<Map<String, KeyData<T>>>, AutoCloseable, Runnable {
 
     private final Clock clock;
-    private final ScheduledExecutorService scheduleService;
-    private final Consumer<String> removedKeyListener;
+    private final Map<String, KeyData<T>> data;
+    private final ReentrantLock sweepLock;
+    private final ScheduledExecutorService executorService;
+    private volatile boolean isSweepStarted = false;
 
-    public ScheduledDataSweeper(Clock clock, ConcurrentHashMap<String, KeyData<T>> data, Consumer<String> removedKeyListener) {
+    public ScheduledDataSweeper(Clock clock, Map<String, KeyData<T>> data, ReentrantLock sweepLock) {
         this.clock = clock;
-        this.removedKeyListener = removedKeyListener;
-
-        this.scheduleService = Executors.newScheduledThreadPool(1);
-        scheduleService.scheduleWithFixedDelay(() -> sweep(data), 1, 5, TimeUnit.SECONDS);
+        this.data = data;
+        this.sweepLock = sweepLock;
+        this.executorService = Executors.newScheduledThreadPool(1);
     }
 
     @Override
-    public void sweep(ConcurrentHashMap<String, KeyData<T>> data) {
-        for (String key : data.keySet()) {
-            data.compute(key, (k, v) -> {
-                if (v == null) {
-                    return null;
-                }
-                if (v.isExpired(clock)) {
-                    removedKeyListener.accept(key);
-                    return null;
-                }
-                return v;
-            });
+    public void sweep(Map<String, KeyData<T>> data) {
+        sweepLock.lock();
+        try {
+            data.values().removeIf(v -> v.isExpired(clock));
+        } finally {
+            sweepLock.unlock();
         }
     }
 
     @Override
+    public synchronized void run() {
+        if (isSweepStarted) {
+            throw new IllegalStateException("Sweeper is already started");
+        }
+        int seconds = 5;
+        executorService.scheduleWithFixedDelay(() -> sweep(this.data), 0, seconds, TimeUnit.SECONDS);
+        isSweepStarted = true;
+    }
+
+    @Override
     public void close() {
-        scheduleService.shutdownNow();
+        executorService.shutdownNow();
     }
 }

@@ -7,8 +7,6 @@ import java.util.LinkedHashMap;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 public final class LRUCache<T> implements Cache<T> {
 
@@ -84,24 +82,6 @@ public final class LRUCache<T> implements Cache<T> {
     private void checkStorageSizeAndShrink() {
         if (storage.size() >= capacity) {
             storage.pollFirstEntry();
-        }
-    }
-
-    private void withLRULock(String key, Consumer<String> action) {
-        lruLock.lock();
-        try {
-            action.accept(key);
-        } finally {
-            lruLock.unlock();
-        }
-    }
-
-    private <R> R withLRULock(Supplier<R> supplier) {
-        lruLock.lock();
-        try {
-            return supplier.get();
-        } finally {
-            lruLock.unlock();
         }
     }
 

@@ -6,7 +6,7 @@ import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -15,7 +15,7 @@ public final class LRUCache<T> implements Cache<T> {
     private final Clock clock;
     private final int capacity;
     private final LinkedHashMap<String, KeyData<T>> storage;
-    private final ReentrantReadWriteLock lruLock;
+    private final ReentrantLock lruLock;
 
     private final ScheduledDataSweeper<T> sweeper;
 
@@ -28,7 +28,7 @@ public final class LRUCache<T> implements Cache<T> {
         this.clock = clock;
         this.capacity = capacity;
         this.storage = new LinkedHashMap<>(Math.min(16, capacity), 0.75f, true);
-        this.lruLock = new ReentrantReadWriteLock();
+        this.lruLock = new ReentrantLock();
 //        sweeper = new ScheduledDataSweeper<>(clock, storage, storage::remove);
     }
 
@@ -36,11 +36,11 @@ public final class LRUCache<T> implements Cache<T> {
     public Optional<T> get(String key) {
         Objects.requireNonNull(key, "key cannot be null");
 
-        lruLock.readLock().lock();
+        lruLock.lock();
         try {
             return Optional.ofNullable(storage.get(key)).map(KeyData::value);
         } finally {
-            lruLock.readLock().unlock();
+            lruLock.unlock();
         }
     }
 

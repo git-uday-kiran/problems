@@ -92,7 +92,12 @@ public final class LRUCache<T> implements Cache<T> {
     }
 
     public int size() {
-        return storage.size();
+        lruLock.lock();
+        try {
+            return storage.size();
+        } finally {
+            lruLock.unlock();
+        }
     }
 
     @Override

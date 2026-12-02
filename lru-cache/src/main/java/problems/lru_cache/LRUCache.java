@@ -57,7 +57,10 @@ public final class LRUCache<T> implements Cache<T> {
     @Override
     public void set(String key, T value, Duration ttl) {
         Objects.requireNonNull(ttl, "ttl must not be null");
-        long expireMillis = BigInteger.valueOf(clock.millis()).add(BigInteger.valueOf(ttl.toMillis())).longValue();
+        long expireMillis = BigInteger.valueOf(clock.millis())
+                .add(BigInteger.valueOf(ttl.toMillis()))
+                .max(BigInteger.valueOf(Long.MAX_VALUE))
+                .longValue();
         set(key, value, expireMillis);
     }
 

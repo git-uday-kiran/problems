@@ -21,8 +21,8 @@ public class Main {
              ExecutorService pool1 = Executors.newFixedThreadPool(10);
              ExecutorService pool2 = Executors.newFixedThreadPool(10)) {
 
-            CountDownLatch latch1 = new CountDownLatch(10000);
-            CountDownLatch latch2 = new CountDownLatch(10000);
+            CountDownLatch latch1 = new CountDownLatch(10);
+            CountDownLatch latch2 = new CountDownLatch(10);
             CountDownLatch counter = new CountDownLatch(20000);
 
             for (int i = 0; i < 10_000; i++) {
@@ -59,6 +59,7 @@ public class Main {
                 System.out.print("\rCount: " + counter.getCount());
                 sleep(1);
             }
+            System.out.println("\rCount: " + counter.getCount());
 
             boolean terminatedPool1 = pool1.awaitTermination(1, TimeUnit.DAYS);
             boolean terminatedPool2 = pool2.awaitTermination(1, TimeUnit.DAYS);

@@ -38,7 +38,7 @@ public final class LRUCache<T> implements Cache<T> {
         lruLock.lock();
         try {
             KeyData<T> keyValue = storage.get(key);
-            if (keyValue.isExpired(clock)) {
+            if (keyValue == null || keyValue.isExpired(clock)) {
                 storage.remove(key);
                 return Optional.empty();
             }

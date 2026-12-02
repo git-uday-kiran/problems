@@ -27,7 +27,8 @@ public final class LRUCache<T> implements Cache<T> {
         this.capacity = capacity;
         this.storage = new LinkedHashMap<>(Math.min(16, capacity), 0.75f, true);
         this.lruLock = new ReentrantLock();
-//        sweeper = new ScheduledDataSweeper<>(clock, storage, storage::remove);
+        this.sweeper = new ScheduledDataSweeper<>(clock, storage, lruLock);
+        this.sweeper.run();
     }
 
     @Override

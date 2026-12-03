@@ -42,20 +42,23 @@ public final class SnapshotExperiments {
 
     private static void testAtomicReference() throws InterruptedException {
         Thread t1 = Thread.ofPlatform().start(() -> {
-            for (int i = 0; i < 100; i++) {
+            for (int i = 0; i < 10; i++) {
                 addConfig(configName(i), randomeConfig());
                 sleep(1000);
             }
         });
         Thread t2 = Thread.ofPlatform().start(() -> {
-            for (int i = 0; i < 100; i++) {
-                String configName = configName(i);
-                Config config = getConfig(configName);
-                if (config != null) {
-                    System.out.println(configName + " : " + config);
-                }
+            for (int i = 0; i < 10; i++) {
+//                String configName = configName(i);
+//                Config config = getConfig(configName);
+//                if (config != null) {
+//                    System.out.println(configName + " : " + config);
+//                }
 //                sleep(200);
-                if (i == 99) {
+
+                System.out.println("\rconfigs.get() = " + SnapshotExperiments.configs.get());
+
+                if (i == 9) {
                     i = 0;
                 }
             }

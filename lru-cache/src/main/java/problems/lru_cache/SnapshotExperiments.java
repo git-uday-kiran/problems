@@ -8,8 +8,8 @@ import java.util.concurrent.TimeUnit;
 
 public final class SnapshotExperiments {
     public static void main(String[] args) throws InterruptedException {
-        test(new ArrayList<>());
-//        test(new CopyOnWriteArrayList<>()); // Sum should increase till 10 seconds and stops stable after 10 seconds
+//        test(new ArrayList<>());
+        test(new CopyOnWriteArrayList<>()); // Sum should increase till 10 seconds and stops stable after 10 seconds
     }
 
     private static void test(List<Integer> list) throws InterruptedException {
@@ -19,17 +19,18 @@ public final class SnapshotExperiments {
             for (int i = 0; i < 100; i++) {
                 long sum = 0;
                 for (Integer element : list) {
+                    sleep(1);
                     sum += element;
                 }
                 System.out.println(i + ". sum = " + sum);
-                sleep(1);
+                sleep(1000);
             }
         });
 
         Thread t2 = Thread.ofPlatform().start(() -> {
             for (int i = 0; i < 10; i++) {
                 list.add(i);
-                sleep(1);
+                sleep(1000);
             }
         });
 
@@ -37,9 +38,9 @@ public final class SnapshotExperiments {
         t2.join();
     }
 
-    private static void sleep(int second) {
+    private static void sleep(int millis) {
         try {
-            TimeUnit.SECONDS.sleep(second);
+            TimeUnit.MILLISECONDS.sleep(millis);
         } catch (InterruptedException ignored) {
         }
     }

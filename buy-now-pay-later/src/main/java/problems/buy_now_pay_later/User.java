@@ -1,5 +1,8 @@
 package problems.buy_now_pay_later;
 
+import lombok.Getter;
+
+@Getter
 public final class User {
     private final String id;
     private final String userName;

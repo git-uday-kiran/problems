@@ -6,8 +6,15 @@ public class Main {
 
         PayLater payLater = new PayLater();
         String userId = payLater.register("Uday Kiran", 1000);
-        tryAction(() -> payLater.purchase(userId, 10000, 2));
 
+        testPurchaseOverlimit(payLater, userId);
+        payLater.purchase(userId, 100, 10);
+        payLater.repay(userId, 100);
+
+    }
+
+    private static void testPurchaseOverlimit(PayLater payLater, String userId) {
+        tryAction(() -> payLater.purchase(userId, 10000, 2));
     }
 
     private static void tryAction(Runnable runnable) {

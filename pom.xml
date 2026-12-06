@@ -13,6 +13,7 @@
         <module>parking-lot</module>
         <module>splitwise</module>
         <module>lru-cache</module>
+        <module>in-memory-sql-db</module>
     </modules>
     <dependencies>
         <dependency>

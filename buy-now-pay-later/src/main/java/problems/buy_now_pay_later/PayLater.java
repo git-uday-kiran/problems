@@ -13,7 +13,7 @@ public final class PayLater {
 
     private final Clock clock;
     private final Map<String, User> usersById;
-    private final Map<String, Purchase> purchasesByUserId;
+    private final Map<String, Collection<Purchase>> purchasesByUserId;
     private final Map<String, Collection<Installment>> installmentsByUserId;
 
     public PayLater() {
@@ -43,12 +43,14 @@ public final class PayLater {
         user.setOutstandingAmountPaise(outstandingAmountPaise);
 
         Purchase purchase = new Purchase(IdGenerator.generateId("P-"), amountPaise, now);
-        purchasesByUserId.put(userId, purchase);
+        purchasesByUserId.putIfAbsent(userId, new ArrayList<>());
+        purchasesByUserId.get(userId).add(purchase);
+
         storeInstallments(userId, createInstallments(noOfInstallments, purchase));
     }
 
     public void repay(String userId, long amountPaise) {
-        List<Installment> installmentsToBePaid = streamOfDuedInstallments(userId).toList();
+        List<Installment> installmentsToBePaid = streamOfDueInstallments(userId).toList();
 
         long remainingAmountPaise = amountPaise;
         for (Installment installment : installmentsToBePaid) {
@@ -68,13 +70,13 @@ public final class PayLater {
     }
 
     public List<Due> dues(String userId, LocalDate date) {
-        return streamOfDuedInstallments(userId)
+        return streamOfDueInstallments(userId)
                 .filter(not(installment -> installment.getDueDate().isAfter(date)))
                 .map(Mapper::dueFrom)
                 .toList();
     }
 
-    private Stream<Installment> streamOfDuedInstallments(String userId) {
+    private Stream<Installment> streamOfDueInstallments(String userId) {
         return installmentsByUserId.getOrDefault(userId, List.of()).stream()
                 .filter(Installment::isDue)
                 .sorted(Comparator.comparing(Installment::getDueDate));

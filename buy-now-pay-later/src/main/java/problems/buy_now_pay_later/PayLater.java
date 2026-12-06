@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
 import static java.util.function.Predicate.not;
 import static problems.buy_now_pay_later.PayLaterValidations.*;
@@ -34,12 +35,12 @@ public final class PayLater {
 
         assertUserExist(userId, usersById.keySet());
         User user = usersById.get(userId);
+        reconcileUserStatus(user);
         assertUserActive(user);
 
         long outstandingAmountPaise = calculateOutstandingAmountPaise(user.getOutstandingAmountPaise(), amountPaise);
         assertOutstandingAmountDoesNotExceedCreditLimit(user.getCreditLimitPaise(), outstandingAmountPaise);
         user.setOutstandingAmountPaise(outstandingAmountPaise);
-
 
         Purchase purchase = new Purchase(IdGenerator.generateId("P-"), amountPaise, now);
         purchasesByUserId.put(userId, purchase);
@@ -47,10 +48,7 @@ public final class PayLater {
     }
 
     public void repay(String userId, long amountPaise) {
-        List<Installment> installmentsToBePaid = installmentsByUserId.getOrDefault(userId, List.of()).stream()
-                .filter(Installment::isDue)
-                .sorted(Comparator.comparing(Installment::getDueDate))
-                .toList();
+        List<Installment> installmentsToBePaid = streamOfDuedInstallments(userId).toList();
 
         long remainingAmountPaise = amountPaise;
         for (Installment installment : installmentsToBePaid) {
@@ -58,13 +56,28 @@ public final class PayLater {
         }
     }
 
+    private void reconcileUserStatus(User user) {
+        boolean shouldBlock = overDueCount(user.getId(), LocalDate.now(clock)) >= 3;
+        if (shouldBlock) {
+            user.setUserStatus(UserStatus.BLOCKED);
+        }
+    }
+
+    private long overDueCount(String userId, LocalDate date) {
+        return dues(userId, date).size();
+    }
+
     public List<Due> dues(String userId, LocalDate date) {
-        return installmentsByUserId.getOrDefault(userId, List.of()).stream()
-                .filter(Installment::isDue)
-                .sorted(Comparator.comparing(Installment::getDueDate))
+        return streamOfDuedInstallments(userId)
                 .filter(not(installment -> installment.getDueDate().isAfter(date)))
                 .map(Mapper::dueFrom)
                 .toList();
+    }
+
+    private Stream<Installment> streamOfDuedInstallments(String userId) {
+        return installmentsByUserId.getOrDefault(userId, List.of()).stream()
+                .filter(Installment::isDue)
+                .sorted(Comparator.comparing(Installment::getDueDate));
     }
 
     private void storeInstallments(String userId, List<Installment> installments) {

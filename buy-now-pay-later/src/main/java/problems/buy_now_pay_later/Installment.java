@@ -41,4 +41,9 @@ public final class Installment {
         }
         this.installmentStatus = status;
     }
+
+    public boolean isDue() {
+        return installmentStatus == InstallmentStatus.UNAPID
+                || installmentStatus == InstallmentStatus.PARTIALLY_PAID;
+    }
 }

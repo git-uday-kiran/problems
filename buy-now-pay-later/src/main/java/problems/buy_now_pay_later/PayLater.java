@@ -1,9 +1,7 @@
 package problems.buy_now_pay_later;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static problems.buy_now_pay_later.PayLaterValidations.*;
@@ -12,7 +10,7 @@ public final class PayLater {
 
     private final Map<String, User> usersById;
     private final Map<String, Purchase> purchasesByUserId;
-    private final Map<String, Installment> installmentsByUserId;
+    private final Map<String, Collection<Installment>> installmentsByUserId;
 
     public PayLater() {
         usersById = new ConcurrentHashMap<>();
@@ -44,9 +42,24 @@ public final class PayLater {
         storeInstallments(userId, createInstallments(noOfInstallments, purchase));
     }
 
+    public long repay(String userId, long amountPaise) {
+        List<Installment> installmentsToBePaid = installmentsByUserId.getOrDefault(userId, List.of()).stream()
+                .filter(Installment::isDue)
+                .sorted(Comparator.comparing(Installment::getDueDate))
+                .toList();
+
+        long remainingAmountPaise = amountPaise;
+        for (Installment installment : installmentsToBePaid) {
+            remainingAmountPaise = installment.pay(remainingAmountPaise);
+        }
+
+        return remainingAmountPaise;
+    }
+
     private void storeInstallments(String userId, List<Installment> installments) {
         for (Installment installment : installments) {
-            installmentsByUserId.put(userId, installment);
+            installmentsByUserId.putIfAbsent(userId, new ArrayList<>());
+            installmentsByUserId.get(userId).add(installment);
         }
     }
 

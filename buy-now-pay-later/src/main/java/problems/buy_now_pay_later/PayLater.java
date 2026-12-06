@@ -14,10 +14,10 @@ public final class PayLater {
     private final Map<String, Purchase> purchasesByUserId;
     private final Map<String, Installment> installmentsByUserId;
 
-
     public PayLater() {
         usersById = new ConcurrentHashMap<>();
         purchasesByUserId = new ConcurrentHashMap<>();
+        installmentsByUserId = new ConcurrentHashMap<>();
     }
 
     public String register(String username, long creditLimitPaise) {

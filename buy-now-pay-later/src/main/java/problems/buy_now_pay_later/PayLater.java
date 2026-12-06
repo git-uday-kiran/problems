@@ -1,5 +1,6 @@
 package problems.buy_now_pay_later;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -8,6 +9,7 @@ import static problems.buy_now_pay_later.PayLaterValidations.*;
 
 public final class PayLater {
 
+    private final Clock clock;
     private final Map<String, User> usersById;
     private final Map<String, Purchase> purchasesByUserId;
     private final Map<String, Collection<Installment>> installmentsByUserId;
@@ -16,6 +18,7 @@ public final class PayLater {
         usersById = new ConcurrentHashMap<>();
         purchasesByUserId = new ConcurrentHashMap<>();
         installmentsByUserId = new ConcurrentHashMap<>();
+        clock = Clock.systemDefaultZone();
     }
 
     public String register(String username, long creditLimitPaise) {
@@ -26,7 +29,7 @@ public final class PayLater {
     }
 
     public void purchase(String userId, long amountPaise, int noOfInstallments) {
-        LocalDate now = LocalDate.now();
+        LocalDate now = LocalDate.now(clock);
 
         assertUserExist(userId, usersById.keySet());
         User user = usersById.get(userId);
@@ -42,7 +45,7 @@ public final class PayLater {
         storeInstallments(userId, createInstallments(noOfInstallments, purchase));
     }
 
-    public long repay(String userId, long amountPaise) {
+    public void repay(String userId, long amountPaise) {
         List<Installment> installmentsToBePaid = installmentsByUserId.getOrDefault(userId, List.of()).stream()
                 .filter(Installment::isDue)
                 .sorted(Comparator.comparing(Installment::getDueDate))
@@ -52,8 +55,6 @@ public final class PayLater {
         for (Installment installment : installmentsToBePaid) {
             remainingAmountPaise = installment.pay(remainingAmountPaise);
         }
-
-        return remainingAmountPaise;
     }
 
     private void storeInstallments(String userId, List<Installment> installments) {

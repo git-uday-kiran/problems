@@ -1,0 +1,109 @@
+package problems.buy_now_pay_later;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
+
+import static java.util.function.Predicate.not;
+import static problems.buy_now_pay_later.PayLaterValidations.*;
+
+public final class PayLater {
+
+    private final Clock clock;
+    private final Map<String, User> usersById;
+    private final Map<String, Collection<Purchase>> purchasesByUserId;
+    private final Map<String, Collection<Installment>> installmentsByUserId;
+
+    public PayLater() {
+        usersById = new ConcurrentHashMap<>();
+        purchasesByUserId = new ConcurrentHashMap<>();
+        installmentsByUserId = new ConcurrentHashMap<>();
+        clock = Clock.systemDefaultZone();
+    }
+
+    public String register(String username, long creditLimitPaise) {
+        String userId = IdGenerator.generateId("U-");
+        User newUser = new User(userId, username, creditLimitPaise);
+        usersById.put(userId, newUser);
+        return userId;
+    }
+
+    public void purchase(String userId, long amountPaise, int noOfInstallments) {
+        LocalDate now = LocalDate.now(clock);
+
+        assertUserExist(userId, usersById.keySet());
+        User user = usersById.get(userId);
+        reconcileUserStatus(user);
+        assertUserActive(user);
+
+        long outstandingAmountPaise = calculateOutstandingAmountPaise(user.getOutstandingAmountPaise(), amountPaise);
+        assertOutstandingAmountDoesNotExceedCreditLimit(user.getCreditLimitPaise(), outstandingAmountPaise);
+        user.setOutstandingAmountPaise(outstandingAmountPaise);
+
+        Purchase purchase = new Purchase(IdGenerator.generateId("P-"), amountPaise, now);
+        purchasesByUserId.putIfAbsent(userId, new ArrayList<>());
+        purchasesByUserId.get(userId).add(purchase);
+
+        storeInstallments(userId, createInstallments(noOfInstallments, purchase));
+    }
+
+    public void repay(String userId, long amountPaise) {
+        List<Installment> installmentsToBePaid = streamOfDueInstallments(userId).toList();
+
+        long remainingAmountPaise = amountPaise;
+        for (Installment installment : installmentsToBePaid) {
+            remainingAmountPaise = installment.pay(remainingAmountPaise);
+        }
+    }
+
+    private void reconcileUserStatus(User user) {
+        boolean shouldBlock = overDueCount(user.getId(), LocalDate.now(clock)) >= 3;
+        if (shouldBlock) {
+            user.setUserStatus(UserStatus.BLOCKED);
+        }
+    }
+
+    private long overDueCount(String userId, LocalDate date) {
+        return dues(userId, date).size();
+    }
+
+    public List<Due> dues(String userId, LocalDate date) {
+        return streamOfDueInstallments(userId)
+                .filter(not(installment -> installment.getDueDate().isAfter(date)))
+                .map(Mapper::dueFrom)
+                .toList();
+    }
+
+    private Stream<Installment> streamOfDueInstallments(String userId) {
+        return installmentsByUserId.getOrDefault(userId, List.of()).stream()
+                .filter(Installment::isDue)
+                .sorted(Comparator.comparing(Installment::getDueDate));
+    }
+
+    private void storeInstallments(String userId, List<Installment> installments) {
+        for (Installment installment : installments) {
+            installmentsByUserId.putIfAbsent(userId, new ArrayList<>());
+            installmentsByUserId.get(userId).add(installment);
+        }
+    }
+
+    private static List<Installment> createInstallments(int nofInstallments, Purchase purchase) {
+        long splitAmount = (purchase.amountPaise() / nofInstallments);
+
+        List<Installment> installments = new ArrayList<>();
+        for (int i = 1; i <= nofInstallments; i++) {
+            long installmentAmount = splitAmount + ((i == nofInstallments) ? purchase.amountPaise() % splitAmount : 0);
+            LocalDate dueDate = purchase.date().plusMonths(i);
+            Installment installment = new Installment(IdGenerator.generateId("I-"), purchase.id(), dueDate, installmentAmount);
+            installments.add(installment);
+        }
+        return installments;
+    }
+
+    private static long calculateOutstandingAmountPaise(long currentOutstandingAmountPaise, long purchaseAmountPaise) {
+        return currentOutstandingAmountPaise + purchaseAmountPaise;
+    }
+
+}

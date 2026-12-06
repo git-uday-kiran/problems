@@ -14,6 +14,7 @@
         <module>splitwise</module>
         <module>lru-cache</module>
         <module>in-memory-sql-db</module>
+        <module>buy-now-pay-later</module>
     </modules>
     <dependencies>
         <dependency>

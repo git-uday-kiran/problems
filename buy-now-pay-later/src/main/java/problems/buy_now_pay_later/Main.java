@@ -1,5 +1,8 @@
 package problems.buy_now_pay_later;
 
+import java.time.LocalDate;
+import java.util.Collection;
+
 public class Main {
     public static void main(String[] args) {
         System.out.println(" --- Buy Now Pay Later --- ");
@@ -9,8 +12,17 @@ public class Main {
 
         testPurchaseOverlimit(payLater, userId);
         payLater.purchase(userId, 100, 10);
+
+        printDues(payLater.dues(userId, LocalDate.now().plusMonths(10)));
         payLater.repay(userId, 100);
 
+    }
+
+    private static void printDues(Collection<Due> dues) {
+        System.out.println("--- Dues ---");
+        for (Due due : dues) {
+            System.out.println(due);
+        }
     }
 
     private static void testPurchaseOverlimit(PayLater payLater, String userId) {

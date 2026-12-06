@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static java.util.function.Predicate.not;
 import static problems.buy_now_pay_later.PayLaterValidations.*;
 
 public final class PayLater {
@@ -55,6 +56,15 @@ public final class PayLater {
         for (Installment installment : installmentsToBePaid) {
             remainingAmountPaise = installment.pay(remainingAmountPaise);
         }
+    }
+
+    public List<Due> dues(String userId, LocalDate date) {
+        return installmentsByUserId.getOrDefault(userId, List.of()).stream()
+                .filter(Installment::isDue)
+                .sorted(Comparator.comparing(Installment::getDueDate))
+                .filter(not(installment -> installment.getDueDate().isAfter(date)))
+                .map(Mapper::dueFrom)
+                .toList();
     }
 
     private void storeInstallments(String userId, List<Installment> installments) {

@@ -73,7 +73,10 @@ public final class PayLater {
         long creditLimit = user.getCreditLimitPaise();
         long availableCreditLimit = user.getAvailableCreditLimitPaise();
         long outstandingAmountPaise = user.getOutstandingAmountPaise();
+
+        LocalDate now = LocalDate.now(clock);
         List<Report.OverDueInstallment> overDues = streamOfDueInstallments(userId)
+                .filter(ist -> ist.getDueDate().isBefore(now))
                 .map(Report.OverDueInstallment::from)
                 .toList();
         return new Report(userId, creditLimit, availableCreditLimit, outstandingAmountPaise, overDues);

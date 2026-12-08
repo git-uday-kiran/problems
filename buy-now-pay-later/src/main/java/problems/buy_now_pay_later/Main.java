@@ -11,6 +11,7 @@ public class Main {
         System.out.println(" --- Buy Now Pay Later --- ");
 
         MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
+
         PayLater payLater = new PayLater(clock);
         String userId = payLater.register("Uday Kiran", 100);
 
@@ -23,7 +24,8 @@ public class Main {
 
         payLater.printReport(userId);
 
-        clock.advance(Duration.ofMinutes(10));
+        clock.advance(Duration.ofDays(6 * 30));
+        System.out.println(LocalDate.now(clock));
         payLater.printReport(userId);
 
 

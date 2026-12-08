@@ -1,5 +1,6 @@
 package problems.buy_now_pay_later;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Collection;
 
@@ -7,7 +8,7 @@ public class Main {
     public static void main(String[] args) {
         System.out.println(" --- Buy Now Pay Later --- ");
 
-        PayLater payLater = new PayLater();
+        PayLater payLater = new PayLater(Clock.systemDefaultZone());
         String userId = payLater.register("Uday Kiran", 1000);
 
         testPurchaseOverlimit(payLater, userId);

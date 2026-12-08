@@ -16,11 +16,11 @@ public final class PayLater {
     private final Map<String, Collection<Purchase>> purchasesByUserId;
     private final Map<String, Collection<Installment>> installmentsByUserId;
 
-    public PayLater() {
-        usersById = new ConcurrentHashMap<>();
-        purchasesByUserId = new ConcurrentHashMap<>();
-        installmentsByUserId = new ConcurrentHashMap<>();
-        clock = Clock.systemDefaultZone();
+    public PayLater(Clock clock) {
+        this.usersById = new ConcurrentHashMap<>();
+        this.purchasesByUserId = new ConcurrentHashMap<>();
+        this.installmentsByUserId = new ConcurrentHashMap<>();
+        this.clock = clock;
     }
 
     public String register(String username, long creditLimitPaise) {

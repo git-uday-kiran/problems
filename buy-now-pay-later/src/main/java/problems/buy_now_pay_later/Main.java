@@ -1,20 +1,33 @@
 package problems.buy_now_pay_later;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Collection;
 
 public class Main {
     public static void main(String[] args) {
         System.out.println(" --- Buy Now Pay Later --- ");
 
-        PayLater payLater = new PayLater();
-        String userId = payLater.register("Uday Kiran", 1000);
+        MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
+
+        PayLater payLater = new PayLater(clock);
+        String userId = payLater.register("Uday Kiran", 100);
 
         testPurchaseOverlimit(payLater, userId);
         payLater.purchase(userId, 100, 10);
 
         printDues(payLater.dues(userId, LocalDate.now().plusMonths(10)));
-        payLater.repay(userId, 100);
+        payLater.repay(userId, 45);
+        printDues(payLater.dues(userId, LocalDate.now().plusMonths(10)));
+
+        payLater.printReport(userId);
+
+        clock.advance(Duration.ofDays(6 * 30));
+        System.out.println(LocalDate.now(clock));
+        payLater.printReport(userId);
+
 
     }
 
@@ -23,6 +36,7 @@ public class Main {
         for (Due due : dues) {
             System.out.println(due);
         }
+        System.out.println();
     }
 
     private static void testPurchaseOverlimit(PayLater payLater, String userId) {

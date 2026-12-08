@@ -21,4 +21,8 @@ public final class User {
         this.userStatus = UserStatus.ACTIVE;
         this.outstandingAmountPaise = 0;
     }
+
+    public long getAvailableCreditLimitPaise() {
+        return creditLimitPaise - outstandingAmountPaise;
+    }
 }

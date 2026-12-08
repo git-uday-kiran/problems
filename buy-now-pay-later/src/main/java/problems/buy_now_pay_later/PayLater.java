@@ -16,11 +16,11 @@ public final class PayLater {
     private final Map<String, Collection<Purchase>> purchasesByUserId;
     private final Map<String, Collection<Installment>> installmentsByUserId;
 
-    public PayLater() {
-        usersById = new ConcurrentHashMap<>();
-        purchasesByUserId = new ConcurrentHashMap<>();
-        installmentsByUserId = new ConcurrentHashMap<>();
-        clock = Clock.systemDefaultZone();
+    public PayLater(Clock clock) {
+        this.usersById = new ConcurrentHashMap<>();
+        this.purchasesByUserId = new ConcurrentHashMap<>();
+        this.installmentsByUserId = new ConcurrentHashMap<>();
+        this.clock = clock;
     }
 
     public String register(String username, long creditLimitPaise) {
@@ -50,12 +50,43 @@ public final class PayLater {
     }
 
     public void repay(String userId, long amountPaise) {
-        List<Installment> installmentsToBePaid = streamOfDueInstallments(userId).toList();
+        assertUserExist(userId, usersById.keySet());
+        User user = usersById.get(userId);
 
+        List<Installment> installmentsToBePaid = streamOfDueInstallments(userId).toList();
         long remainingAmountPaise = amountPaise;
         for (Installment installment : installmentsToBePaid) {
             remainingAmountPaise = installment.pay(remainingAmountPaise);
         }
+
+        user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
+    }
+
+    public void printReport(String userId) {
+        System.out.println(report(userId));
+        System.out.println();
+    }
+
+    public Report report(String userId) {
+        assertUserExist(userId, usersById.keySet());
+        User user = usersById.get(userId);
+        long creditLimit = user.getCreditLimitPaise();
+        long availableCreditLimit = user.getAvailableCreditLimitPaise();
+        long outstandingAmountPaise = user.getOutstandingAmountPaise();
+
+        LocalDate now = LocalDate.now(clock);
+        List<Report.OverDueInstallment> overDues = streamOfDueInstallments(userId)
+                .filter(ist -> ist.getDueDate().isBefore(now))
+                .map(Report.OverDueInstallment::from)
+                .toList();
+        return new Report(userId, creditLimit, availableCreditLimit, outstandingAmountPaise, overDues);
+    }
+
+    private long calculateOutstandingAmountPaise(String userId) {
+        return streamOfDueInstallments(userId)
+                .map(Installment::getOutstandingAmount)
+                .mapToLong(Long::longValue)
+                .sum();
     }
 
     private void reconcileUserStatus(User user) {
@@ -94,7 +125,7 @@ public final class PayLater {
 
         List<Installment> installments = new ArrayList<>();
         for (int i = 1; i <= nofInstallments; i++) {
-            long installmentAmount = splitAmount + ((i == nofInstallments) ? purchase.amountPaise() % splitAmount : 0);
+            long installmentAmount = splitAmount + ((i == nofInstallments) ? purchase.amountPaise() % nofInstallments : 0);
             LocalDate dueDate = purchase.date().plusMonths(i);
             Installment installment = new Installment(IdGenerator.generateId("I-"), purchase.id(), dueDate, installmentAmount);
             installments.add(installment);

@@ -14,7 +14,8 @@ public class Main {
         payLater.purchase(userId, 100, 10);
 
         printDues(payLater.dues(userId, LocalDate.now().plusMonths(10)));
-        payLater.repay(userId, 100);
+        payLater.repay(userId, 45);
+        printDues(payLater.dues(userId, LocalDate.now().plusMonths(10)));
 
     }
 

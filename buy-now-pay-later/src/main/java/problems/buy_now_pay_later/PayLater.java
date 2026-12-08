@@ -50,12 +50,23 @@ public final class PayLater {
     }
 
     public void repay(String userId, long amountPaise) {
-        List<Installment> installmentsToBePaid = streamOfDueInstallments(userId).toList();
+        assertUserExist(userId, usersById.keySet());
+        User user = usersById.get(userId);
 
+        List<Installment> installmentsToBePaid = streamOfDueInstallments(userId).toList();
         long remainingAmountPaise = amountPaise;
         for (Installment installment : installmentsToBePaid) {
             remainingAmountPaise = installment.pay(remainingAmountPaise);
         }
+
+        user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
+    }
+
+    private long calculateOutstandingAmountPaise(String userId) {
+        return streamOfDueInstallments(userId)
+                .map(Installment::getOutstandingAmount)
+                .mapToLong(Long::longValue)
+                .sum();
     }
 
     private void reconcileUserStatus(User user) {

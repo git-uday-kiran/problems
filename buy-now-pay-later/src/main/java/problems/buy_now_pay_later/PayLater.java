@@ -62,6 +62,23 @@ public final class PayLater {
         user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
     }
 
+    public void printReport(String userId) {
+        System.out.println(report(userId));
+        System.out.println();
+    }
+
+    public Report report(String userId) {
+        assertUserExist(userId, usersById.keySet());
+        User user = usersById.get(userId);
+        long creditLimit = user.getCreditLimitPaise();
+        long availableCreditLimit = user.getAvailableCreditLimitPaise();
+        long outstandingAmountPaise = user.getOutstandingAmountPaise();
+        List<Report.OverDueInstallment> overDues = streamOfDueInstallments(userId)
+                .map(Report.OverDueInstallment::from)
+                .toList();
+        return new Report(userId, creditLimit, availableCreditLimit, outstandingAmountPaise, overDues);
+    }
+
     private long calculateOutstandingAmountPaise(String userId) {
         return streamOfDueInstallments(userId)
                 .map(Installment::getOutstandingAmount)

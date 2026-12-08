@@ -18,6 +18,9 @@ public class Main {
         payLater.repay(userId, 45);
         printDues(payLater.dues(userId, LocalDate.now().plusMonths(10)));
 
+        payLater.printReport(userId);
+
+
     }
 
     private static void printDues(Collection<Due> dues) {
@@ -25,6 +28,7 @@ public class Main {
         for (Due due : dues) {
             System.out.println(due);
         }
+        System.out.println();
     }
 
     private static void testPurchaseOverlimit(PayLater payLater, String userId) {

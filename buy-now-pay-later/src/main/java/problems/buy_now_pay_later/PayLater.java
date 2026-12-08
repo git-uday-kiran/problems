@@ -105,7 +105,7 @@ public final class PayLater {
 
         List<Installment> installments = new ArrayList<>();
         for (int i = 1; i <= nofInstallments; i++) {
-            long installmentAmount = splitAmount + ((i == nofInstallments) ? purchase.amountPaise() % splitAmount : 0);
+            long installmentAmount = splitAmount + ((i == nofInstallments) ? purchase.amountPaise() % nofInstallments : 0);
             LocalDate dueDate = purchase.date().plusMonths(i);
             Installment installment = new Installment(IdGenerator.generateId("I-"), purchase.id(), dueDate, installmentAmount);
             installments.add(installment);

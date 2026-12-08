@@ -9,7 +9,7 @@ public class Main {
         System.out.println(" --- Buy Now Pay Later --- ");
 
         PayLater payLater = new PayLater(Clock.systemDefaultZone());
-        String userId = payLater.register("Uday Kiran", 1000);
+        String userId = payLater.register("Uday Kiran", 100);
 
         testPurchaseOverlimit(payLater, userId);
         payLater.purchase(userId, 100, 10);

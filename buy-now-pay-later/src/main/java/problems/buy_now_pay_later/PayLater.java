@@ -73,6 +73,8 @@ public final class PayLater {
     public Report report(String userId) {
         assertUserExist(userId, usersById.keySet());
         User user = usersById.get(userId);
+        reconcileUserStatus(user, LocalDate.now(clock));
+
         long creditLimit = user.getCreditLimitPaise();
         long availableCreditLimit = user.getAvailableCreditLimitPaise();
         long outstandingAmountPaise = user.getOutstandingAmountPaise();
@@ -81,7 +83,7 @@ public final class PayLater {
                 .filter(not(Installment::isFullyPaid))
                 .map(Report.UnpaidInstallment::from)
                 .toList();
-        return new Report(userId, creditLimit, availableCreditLimit, outstandingAmountPaise, unpaidInstallments);
+        return new Report(userId, user.getUserStatus().name(), creditLimit, availableCreditLimit, outstandingAmountPaise, unpaidInstallments);
     }
 
     private long calculateOutstandingAmountPaise(String userId) {

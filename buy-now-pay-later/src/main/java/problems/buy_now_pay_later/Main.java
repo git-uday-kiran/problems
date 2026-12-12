@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.Collection;
 
 public class Main {
     public static void main(String[] args) {
@@ -17,26 +16,16 @@ public class Main {
 
         testPurchaseOverlimit(payLater, userId);
         payLater.purchase(userId, 100, 10);
+        payLater.printReport(userId);
 
-        printDues(payLater.overDues(userId, LocalDate.now().plusMonths(10)));
-        payLater.repay(userId, 45);
-        printDues(payLater.overDues(userId, LocalDate.now().plusMonths(10)));
-
+        payLater.repay(userId, 25);
         payLater.printReport(userId);
 
         clock.advance(Duration.ofDays(6 * 30));
-        System.out.println(LocalDate.now(clock));
+        System.out.println("Today: " + LocalDate.now(clock));
         payLater.printReport(userId);
 
 
-    }
-
-    private static void printDues(Collection<OverDue> overDues) {
-        System.out.println("--- Dues ---");
-        for (OverDue overDue : overDues) {
-            System.out.println(overDue);
-        }
-        System.out.println();
     }
 
     private static void testPurchaseOverlimit(PayLater payLater, String userId) {

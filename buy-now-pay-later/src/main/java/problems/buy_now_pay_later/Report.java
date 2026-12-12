@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 public record Report(
         String userId,
+        String userStatus,
         long creditLimit,
         long availableCreditLimit,
         long outstandingAmountPaise,
@@ -33,10 +34,11 @@ public record Report(
         return """
                 --- REPORT ---
                 userId:\t%s
+                status:\t%s
                 creditLimits:\t%s
                 availableCreditLimit:\t%s
                 outstandingAmount:\t%s
                 overDues: \n%s
-                """.formatted(userId, creditLimit, availableCreditLimit, outstandingAmountPaise, overDuesReport);
+                """.formatted(userId, userStatus, creditLimit, availableCreditLimit, outstandingAmountPaise, overDuesReport);
     }
 }

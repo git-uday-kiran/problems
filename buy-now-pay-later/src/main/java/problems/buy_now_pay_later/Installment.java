@@ -19,13 +19,13 @@ public final class Installment {
         this.purchaseId = purchaseId;
         this.dueDate = dueDate;
         this.installmentAmountPaise = installmentAmountPaise;
-        reconcile();
+        reconcileStatus();
     }
 
     public synchronized long pay(long amount) {
         long outstandingAmount = getOutstandingAmount();
         this.paidAmountPaise = paidAmountPaise + Math.min(outstandingAmount, amount);
-        reconcile();
+        reconcileStatus();
 
         long extraAmount = amount - outstandingAmount;
         return Math.max(0, extraAmount);
@@ -35,19 +35,24 @@ public final class Installment {
         return (installmentAmountPaise - paidAmountPaise);
     }
 
-    private void reconcile() {
+    private void reconcileStatus() {
         InstallmentStatus status;
         if (paidAmountPaise == installmentAmountPaise) {
             status = InstallmentStatus.FULLY_PAID;
         } else if (paidAmountPaise == 0) {
-            status = InstallmentStatus.UNAPID;
+            status = InstallmentStatus.UNPAID;
         } else {
             status = InstallmentStatus.PARTIALLY_PAID;
         }
         this.installmentStatus = status;
     }
 
-    public boolean isDue() {
-        return installmentStatus == InstallmentStatus.UNAPID || installmentStatus == InstallmentStatus.PARTIALLY_PAID;
+    public boolean isOverdue(LocalDate date) {
+        return (installmentStatus == InstallmentStatus.UNPAID || installmentStatus == InstallmentStatus.PARTIALLY_PAID)
+                && date.isAfter(dueDate);
+    }
+
+    public boolean isFullyPaid() {
+        return installmentStatus == InstallmentStatus.FULLY_PAID;
     }
 }

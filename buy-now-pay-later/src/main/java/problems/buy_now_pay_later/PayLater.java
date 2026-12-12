@@ -12,15 +12,18 @@ import static problems.buy_now_pay_later.PayLaterValidations.*;
 public final class PayLater {
 
     private final Clock clock;
+    private final KeyLocker userIdsLocker;
     private final Map<String, User> usersById;
     private final Map<String, Collection<Purchase>> purchasesByUserId;
     private final Map<String, Collection<Installment>> installmentsByUserId;
 
+
     public PayLater(Clock clock) {
+        this.clock = clock;
+        this.userIdsLocker = new KeyLocker();
         this.usersById = new ConcurrentHashMap<>();
         this.purchasesByUserId = new ConcurrentHashMap<>();
         this.installmentsByUserId = new ConcurrentHashMap<>();
-        this.clock = clock;
     }
 
     public String register(String username, long creditLimitPaise) {
@@ -31,85 +34,107 @@ public final class PayLater {
     }
 
     public void purchase(String userId, long amountPaise, int noOfInstallments) {
-        LocalDate now = LocalDate.now(clock);
+        try (var ignored = userIdsLocker.lock(userId)) {
+            LocalDate now = LocalDate.now(clock);
 
-        assertUserExist(userId, usersById.keySet());
-        User user = usersById.get(userId);
-        reconcileUserStatus(user);
-        assertUserActive(user);
+            assertUserExist(userId, usersById.keySet());
+            User user = usersById.get(userId);
+            reconcileUserStatus(user, now);
+            assertUserActive(user);
+            assertNoOfInstallments(noOfInstallments);
+            assertDeductDoesNotExceedAvailableCreditLimit(user.getAvailableCreditLimitPaise(), amountPaise);
 
-        long outstandingAmountPaise = calculateOutstandingAmountPaise(user.getOutstandingAmountPaise(), amountPaise);
-        assertOutstandingAmountDoesNotExceedCreditLimit(user.getCreditLimitPaise(), outstandingAmountPaise);
-        user.setOutstandingAmountPaise(outstandingAmountPaise);
 
-        Purchase purchase = new Purchase(IdGenerator.generateId("P-"), amountPaise, now);
-        purchasesByUserId.putIfAbsent(userId, new ArrayList<>());
-        purchasesByUserId.get(userId).add(purchase);
+            Purchase purchase = new Purchase(IdGenerator.generateId("P-"), amountPaise, now);
+            purchasesByUserId.putIfAbsent(userId, new ArrayList<>());
+            purchasesByUserId.get(userId).add(purchase);
 
-        storeInstallments(userId, createInstallments(noOfInstallments, purchase));
+            storeInstallments(userId, createInstallments(noOfInstallments, purchase));
+            user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
+        }
     }
 
-    public void repay(String userId, long amountPaise) {
-        assertUserExist(userId, usersById.keySet());
-        User user = usersById.get(userId);
 
-        List<Installment> installmentsToBePaid = streamOfDueInstallments(userId).toList();
-        long remainingAmountPaise = amountPaise;
-        for (Installment installment : installmentsToBePaid) {
-            remainingAmountPaise = installment.pay(remainingAmountPaise);
+    public long repay(String userId, long amountPaise) {
+        try (var ignored = userIdsLocker.lock(userId)) {
+            LocalDate now = LocalDate.now(clock);
+
+            assertUserExist(userId, usersById.keySet());
+            User user = usersById.get(userId);
+
+            List<Installment> installmentsToBePaid = streamOfNotPaidInstallments(userId).toList();
+            long remainingAmountPaise = amountPaise;
+            for (Installment installment : installmentsToBePaid) {
+                remainingAmountPaise = installment.pay(remainingAmountPaise);
+            }
+
+            user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
+            reconcileUserStatus(user, now);
+            return remainingAmountPaise;
         }
-
-        user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
     }
 
     public void printReport(String userId) {
-        System.out.println(report(userId));
-        System.out.println();
+        String report = """
+                --- REPORT ---
+                Date: %s
+                %s""".formatted(LocalDate.now(clock), report(userId));
+        System.out.println(report);
     }
 
     public Report report(String userId) {
-        assertUserExist(userId, usersById.keySet());
-        User user = usersById.get(userId);
-        long creditLimit = user.getCreditLimitPaise();
-        long availableCreditLimit = user.getAvailableCreditLimitPaise();
-        long outstandingAmountPaise = user.getOutstandingAmountPaise();
+        try (var ignored = userIdsLocker.lock(userId)) {
+            assertUserExist(userId, usersById.keySet());
+            User user = usersById.get(userId);
+            reconcileUserStatus(user, LocalDate.now(clock));
 
-        LocalDate now = LocalDate.now(clock);
-        List<Report.OverDueInstallment> overDues = streamOfDueInstallments(userId)
-                .filter(ist -> ist.getDueDate().isBefore(now))
-                .map(Report.OverDueInstallment::from)
-                .toList();
-        return new Report(userId, creditLimit, availableCreditLimit, outstandingAmountPaise, overDues);
+            long creditLimit = user.getCreditLimitPaise();
+            long availableCreditLimit = user.getAvailableCreditLimitPaise();
+            long outstandingAmountPaise = user.getOutstandingAmountPaise();
+
+            List<Report.UnpaidInstallment> unpaidInstallments = streamOfNotPaidInstallments(userId)
+                    .filter(not(Installment::isFullyPaid))
+                    .map(Report.UnpaidInstallment::from)
+                    .toList();
+            return new Report(userId, user.getUserStatus().name(), creditLimit, availableCreditLimit, outstandingAmountPaise, unpaidInstallments);
+        }
     }
 
     private long calculateOutstandingAmountPaise(String userId) {
-        return streamOfDueInstallments(userId)
+        return streamOfNotPaidInstallments(userId)
                 .map(Installment::getOutstandingAmount)
                 .mapToLong(Long::longValue)
                 .sum();
     }
 
-    private void reconcileUserStatus(User user) {
-        boolean shouldBlock = overDueCount(user.getId(), LocalDate.now(clock)) >= 3;
+    private void reconcileUserStatus(User user, LocalDate date) {
+        boolean shouldBlock = overDueCount(user.getId(), date) >= 3;
         if (shouldBlock) {
             user.setUserStatus(UserStatus.BLOCKED);
+        } else {
+            user.setUserStatus(UserStatus.ACTIVE);
         }
     }
 
     private long overDueCount(String userId, LocalDate date) {
-        return dues(userId, date).size();
+        return overDues(userId, date).size();
     }
 
-    public List<Due> dues(String userId, LocalDate date) {
-        return streamOfDueInstallments(userId)
-                .filter(not(installment -> installment.getDueDate().isAfter(date)))
+    private List<OverDue> overDues(String userId, LocalDate date) {
+        return streamOfOverDueInstallments(userId, date)
                 .map(Mapper::dueFrom)
                 .toList();
     }
 
-    private Stream<Installment> streamOfDueInstallments(String userId) {
+    private Stream<Installment> streamOfOverDueInstallments(String userId, LocalDate date) {
         return installmentsByUserId.getOrDefault(userId, List.of()).stream()
-                .filter(Installment::isDue)
+                .filter(ist -> ist.isOverdue(date))
+                .sorted(Comparator.comparing(Installment::getDueDate));
+    }
+
+    private Stream<Installment> streamOfNotPaidInstallments(String userId) {
+        return installmentsByUserId.getOrDefault(userId, List.of()).stream()
+                .filter(not(Installment::isFullyPaid))
                 .sorted(Comparator.comparing(Installment::getDueDate));
     }
 
@@ -131,10 +156,6 @@ public final class PayLater {
             installments.add(installment);
         }
         return installments;
-    }
-
-    private static long calculateOutstandingAmountPaise(long currentOutstandingAmountPaise, long purchaseAmountPaise) {
-        return currentOutstandingAmountPaise + purchaseAmountPaise;
     }
 
 }

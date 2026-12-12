@@ -4,6 +4,12 @@ import java.util.Collection;
 
 public final class PayLaterValidations {
 
+    public static void assertNoOfInstallments(int noOfInstallments) {
+        if (noOfInstallments <= 0) {
+            throw new PayLaterException("noOfInstallments must be > 0");
+        }
+    }
+
     static void assertUserExist(String userId, Collection<String> userIds) {
         if (!userIds.contains(userId)) {
             throw new PayLaterException(String.format("User %s does not exist", userId));
@@ -12,13 +18,13 @@ public final class PayLaterValidations {
 
     static void assertUserActive(User user) {
         if (user.getUserStatus() != UserStatus.ACTIVE) {
-            throw new PayLaterException(String.format("User %s is not active", user.getUserName()));
+            throw new PayLaterException(String.format("User %s is not active, status: %s", user.getUserName(), user.getUserStatus()));
         }
     }
 
-    static void assertOutstandingAmountDoesNotExceedCreditLimit(long creditLimitPaise, long outstandingAmountPaise) {
-        if (outstandingAmountPaise > creditLimitPaise) {
-            throw new PayLaterException("Outstanding amount paise exceeds credit limit.");
+    static void assertDeductDoesNotExceedAvailableCreditLimit(long availableCreditLimit, long deductedAmountPaise) {
+        if (availableCreditLimit < deductedAmountPaise) {
+            throw new PayLaterException("Credit limit exceeds for amount: " + deductedAmountPaise);
         }
     }
 }

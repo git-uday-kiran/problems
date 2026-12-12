@@ -11,7 +11,7 @@ Timed machine-coding practice (≈90-minute rounds) in Java 21. Each problem is 
 | [`splitwise`](./splitwise) | Group expense sharing | Split rules (equal / percentage / exact) as a Strategy, balances per pair of users | Complete |
 | [`lru-cache`](./lru-cache) | Thread-safe LRU cache with TTL | One `ReentrantLock` + access-ordered `LinkedHashMap` (in an LRU, `get()` is a write), background TTL sweeper on the same lock, overflow-safe expiry, concurrency tests with `CountDownLatch`; plus experiments on `CopyOnWriteArrayList` and `AtomicReference` snapshots | Complete |
 | [`in-memory-sql-db`](./in-memory-sql-db) | SQL-like in-memory database (Java API, no parsing) | Typed columns with pluggable constraints (required, max length, range), composable filters (`eq`, `and`, `or`), insert / select / update / delete | Core complete |
-| [`buy-now-pay-later`](./buy-now-pay-later) | BNPL credit service | Credit limit vs outstanding, purchases split into monthly installments, oldest-first partial repayment, dues by date, overdue-based blocking | In progress |
+| [`buy-now-pay-later`](./buy-now-pay-later) | BNPL credit service | Credit limit vs outstanding, purchases split into monthly installments, oldest-first partial repayment, overDues by date, overdue-based blocking | In progress |
 
 ## Tech stack
 - Java 21

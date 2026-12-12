@@ -6,37 +6,38 @@ import java.util.stream.Collectors;
 
 public record Report(
         String userId,
+        String userStatus,
         long creditLimit,
         long availableCreditLimit,
         long outstandingAmountPaise,
-        List<OverDueInstallment> overDues
+        List<UnpaidInstallment> unpaidInstallments
 ) {
-    record OverDueInstallment(LocalDate dueDate, long amount) {
-        public static OverDueInstallment from(Installment installment) {
-            return new OverDueInstallment(installment.getDueDate(), installment.getOutstandingAmount());
+    record UnpaidInstallment(LocalDate dueDate, long amount) {
+        public static UnpaidInstallment from(Installment installment) {
+            return new UnpaidInstallment(installment.getDueDate(), installment.getOutstandingAmount());
         }
 
         @Override
         public String toString() {
             return """
-                    [%s: %s]
-                    """.formatted(dueDate, amount);
+                    [%s: %s]""".formatted(dueDate, amount);
         }
     }
 
     @Override
     public String toString() {
-        String overDuesReport = overDues.stream()
-                .map(OverDueInstallment::toString)
+        String unpaidInstallmentsReport = unpaidInstallments.stream()
+                .map(UnpaidInstallment::toString)
                 .map(" "::concat)
-                .collect(Collectors.joining());
+                .collect(Collectors.joining("\n"));
         return """
-                --- REPORT ---
                 userId:\t%s
+                status:\t%s
                 creditLimits:\t%s
                 availableCreditLimit:\t%s
                 outstandingAmount:\t%s
-                overDues: \n%s
-                """.formatted(userId, creditLimit, availableCreditLimit, outstandingAmountPaise, overDuesReport);
+                unpaidInstallments: \n [Due Date  : Amount]
+                %s
+                """.formatted(userId, userStatus, creditLimit, availableCreditLimit, outstandingAmountPaise, unpaidInstallmentsReport);
     }
 }

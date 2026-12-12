@@ -20,8 +20,7 @@ public record Report(
         @Override
         public String toString() {
             return """
-                    [%s: %s]
-                    """.formatted(dueDate, amount);
+                    [%s: %s]""".formatted(dueDate, amount);
         }
     }
 
@@ -30,9 +29,8 @@ public record Report(
         String unpaidInstallmentsReport = unpaidInstallments.stream()
                 .map(UnpaidInstallment::toString)
                 .map(" "::concat)
-                .collect(Collectors.joining());
+                .collect(Collectors.joining("\n"));
         return """
-                --- REPORT ---
                 userId:\t%s
                 status:\t%s
                 creditLimits:\t%s

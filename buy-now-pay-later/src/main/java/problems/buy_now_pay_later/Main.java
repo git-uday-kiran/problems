@@ -2,7 +2,6 @@ package problems.buy_now_pay_later;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.time.ZoneOffset;
 
 public class Main {
@@ -22,7 +21,6 @@ public class Main {
         payLater.printReport(userId);
 
         clock.advance(Duration.ofDays(6 * 30));
-        System.out.println("Today: " + LocalDate.now(clock));
         payLater.printReport(userId);
 
         payLater.repay(userId, 75);

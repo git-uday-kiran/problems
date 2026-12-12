@@ -66,8 +66,11 @@ public final class PayLater {
     }
 
     public void printReport(String userId) {
-        System.out.println(report(userId));
-        System.out.println();
+        String report = """
+                --- REPORT ---
+                Date: %s
+                %s""".formatted(LocalDate.now(clock), report(userId));
+        System.out.println(report);
     }
 
     public Report report(String userId) {

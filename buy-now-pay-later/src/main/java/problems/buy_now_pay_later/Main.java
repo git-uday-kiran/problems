@@ -25,6 +25,8 @@ public class Main {
         System.out.println("Today: " + LocalDate.now(clock));
         payLater.printReport(userId);
 
+        payLater.repay(userId, 75);
+        payLater.printReport(userId);
 
     }
 

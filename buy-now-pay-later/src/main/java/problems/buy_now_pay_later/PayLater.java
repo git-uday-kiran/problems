@@ -97,7 +97,13 @@ public final class PayLater {
         boolean shouldBlock = overDueCount(user.getId(), date) >= 3;
         if (shouldBlock) {
             user.setUserStatus(UserStatus.BLOCKED);
+        } else {
+            user.setUserStatus(UserStatus.ACTIVE);
         }
+    }
+
+    public long overDueCount(String userId) {
+        return overDueCount(userId, LocalDate.now(clock));
     }
 
     private long overDueCount(String userId, LocalDate date) {

@@ -41,6 +41,7 @@ public final class PayLater {
             User user = usersById.get(userId);
             reconcileUserStatus(user, now);
             assertUserActive(user);
+            assertNoOfInstallments(noOfInstallments);
             assertDeductDoesNotExceedAvailableCreditLimit(user.getAvailableCreditLimitPaise(), amountPaise);
 
             long outstandingAmountPaise = (user.getOutstandingAmountPaise() + amountPaise);
@@ -53,6 +54,7 @@ public final class PayLater {
             storeInstallments(userId, createInstallments(noOfInstallments, purchase));
         }
     }
+
 
     public void repay(String userId, long amountPaise) {
         try (var ignored = userIdsLocker.lock(userId)) {

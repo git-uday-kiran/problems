@@ -4,6 +4,12 @@ import java.util.Collection;
 
 public final class PayLaterValidations {
 
+    public static void assertNoOfInstallments(int noOfInstallments) {
+        if (noOfInstallments <= 0) {
+            throw new PayLaterException("noOfInstallments must be > 0");
+        }
+    }
+
     static void assertUserExist(String userId, Collection<String> userIds) {
         if (!userIds.contains(userId)) {
             throw new PayLaterException(String.format("User %s does not exist", userId));

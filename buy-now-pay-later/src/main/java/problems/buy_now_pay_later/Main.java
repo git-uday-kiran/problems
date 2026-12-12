@@ -3,11 +3,16 @@ package problems.buy_now_pay_later;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.concurrent.CountDownLatch;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         System.out.println(" --- Buy Now Pay Later --- ");
+//        testFlow();
+        testConcurrency();
+    }
 
+    private static void testFlow() {
         MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
 
         PayLater payLater = new PayLater(clock);
@@ -27,7 +32,38 @@ public class Main {
 
         payLater.repay(userId, 75);
         payLater.printReport(userId);
+    }
 
+    private static void testConcurrency() throws InterruptedException {
+        MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
+        PayLater payLater = new PayLater(clock);
+
+        long creditLimit = 1000;
+        String userId = payLater.register("Uday Kiran", creditLimit);
+        payLater.printReport(userId);
+
+        int threads = 1000;
+        CountDownLatch countDownLatch = new CountDownLatch(threads);
+        CountDownLatch completedLatch = new CountDownLatch(threads);
+
+        for (int i = 0; i < threads; i++) {
+            int purchaseAmount = i % 5;
+            int noOfInstallments = 1 + i % 3;
+            Thread.ofPlatform().start(() -> {
+                try {
+                    countDownLatch.countDown();
+                    countDownLatch.await();
+                    testPurchase(payLater, userId, purchaseAmount, noOfInstallments);
+                } catch (InterruptedException exception) {
+                    throw new RuntimeException(exception);
+                } finally {
+                    completedLatch.countDown();
+                }
+            });
+        }
+
+        completedLatch.await();
+        payLater.printReport(userId);
 
     }
 
@@ -46,7 +82,6 @@ public class Main {
             runnable.run();
         } catch (PayLaterException exception) {
             System.out.println("Rejected: " + exception.getMessage());
-            System.out.println();
         }
     }
 }

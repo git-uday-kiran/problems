@@ -63,7 +63,8 @@ public class Main {
         }
 
         completedLatch.await();
-        payLater.printReport(userId);
+        long outstandingAmountPaise = payLater.report(userId).outstandingAmountPaise();
+        System.out.println("outstandingAmountPaise = " + outstandingAmountPaise);
 
     }
 

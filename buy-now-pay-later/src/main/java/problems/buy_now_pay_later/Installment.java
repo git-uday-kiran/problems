@@ -47,7 +47,7 @@ public final class Installment {
         this.installmentStatus = status;
     }
 
-    public boolean isDue(LocalDate date) {
+    public boolean isOverDue(LocalDate date) {
         return (installmentStatus == InstallmentStatus.UNAPID || installmentStatus == InstallmentStatus.PARTIALLY_PAID)
                 && date.isAfter(dueDate);
     }

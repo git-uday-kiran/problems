@@ -44,14 +44,13 @@ public final class PayLater {
             assertNoOfInstallments(noOfInstallments);
             assertDeductDoesNotExceedAvailableCreditLimit(user.getAvailableCreditLimitPaise(), amountPaise);
 
-            long outstandingAmountPaise = (user.getOutstandingAmountPaise() + amountPaise);
-            user.setOutstandingAmountPaise(outstandingAmountPaise);
 
             Purchase purchase = new Purchase(IdGenerator.generateId("P-"), amountPaise, now);
             purchasesByUserId.putIfAbsent(userId, new ArrayList<>());
             purchasesByUserId.get(userId).add(purchase);
 
             storeInstallments(userId, createInstallments(noOfInstallments, purchase));
+            user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
         }
     }
 

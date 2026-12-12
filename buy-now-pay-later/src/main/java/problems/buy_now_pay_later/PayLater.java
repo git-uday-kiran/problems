@@ -126,7 +126,7 @@ public final class PayLater {
 
     private Stream<Installment> streamOfOverDueInstallments(String userId, LocalDate date) {
         return installmentsByUserId.getOrDefault(userId, List.of()).stream()
-                .filter(ist -> ist.isOverDue(date))
+                .filter(ist -> ist.isOverdue(date))
                 .sorted(Comparator.comparing(Installment::getDueDate));
     }
 

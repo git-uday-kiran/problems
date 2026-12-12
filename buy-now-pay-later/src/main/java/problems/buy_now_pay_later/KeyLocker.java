@@ -8,9 +8,9 @@ import static java.util.Objects.requireNonNullElseGet;
 
 public final class KeyLocker {
 
-    private static final Map<String, LockHolder> lockers = new ConcurrentHashMap<>();
+    private final Map<String, LockHolder> lockers = new ConcurrentHashMap<>();
 
-    public static LockHandler lock(String key) {
+    public LockHandler lock(String key) {
         LockHolder currentLockHolder = lockers.compute(key, (k, v) -> {
             LockHolder lockHolder;
             lockHolder = requireNonNullElseGet(v, KeyLocker::newLockHolder);
@@ -21,7 +21,7 @@ public final class KeyLocker {
         return () -> unlock(key);
     }
 
-    private static void unlock(String key) {
+    private void unlock(String key) {
         lockers.compute(key, (k, lockHolder) -> {
             if (lockHolder == null) {
                 return null;

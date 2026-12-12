@@ -27,7 +27,7 @@ public record Report(
 
     @Override
     public String toString() {
-        String overDuesReport = unpaidInstallments.stream()
+        String unpaidInstallmentsReport = unpaidInstallments.stream()
                 .map(UnpaidInstallment::toString)
                 .map(" "::concat)
                 .collect(Collectors.joining());
@@ -40,6 +40,6 @@ public record Report(
                 outstandingAmount:\t%s
                 unpaidInstallments: \n [Due Date  : Amount]
                 %s
-                """.formatted(userId, userStatus, creditLimit, availableCreditLimit, outstandingAmountPaise, overDuesReport);
+                """.formatted(userId, userStatus, creditLimit, availableCreditLimit, outstandingAmountPaise, unpaidInstallmentsReport);
     }
 }

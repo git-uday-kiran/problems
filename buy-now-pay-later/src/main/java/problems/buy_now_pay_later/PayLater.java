@@ -60,6 +60,7 @@ public final class PayLater {
         for (Installment installment : installmentsToBePaid) {
             remainingAmountPaise = installment.pay(remainingAmountPaise);
         }
+
         user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
         reconcileUserStatus(user, now);
     }
@@ -76,12 +77,11 @@ public final class PayLater {
         long availableCreditLimit = user.getAvailableCreditLimitPaise();
         long outstandingAmountPaise = user.getOutstandingAmountPaise();
 
-        LocalDate now = LocalDate.now(clock);
-        List<Report.OverDueInstallment> overDues = streamOfDueInstallments(userId)
-                .filter(ist -> ist.getDueDate().isBefore(now))
-                .map(Report.OverDueInstallment::from)
+        List<Report.UnpaidInstallment> unpaidInstallments = streamOfNotPaidInstallments(userId)
+                .filter(not(Installment::isFullyPaid))
+                .map(Report.UnpaidInstallment::from)
                 .toList();
-        return new Report(userId, creditLimit, availableCreditLimit, outstandingAmountPaise, overDues);
+        return new Report(userId, creditLimit, availableCreditLimit, outstandingAmountPaise, unpaidInstallments);
     }
 
     private long calculateOutstandingAmountPaise(String userId) {

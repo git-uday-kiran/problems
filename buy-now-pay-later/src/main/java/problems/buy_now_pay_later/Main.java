@@ -42,18 +42,25 @@ public class Main {
         String userId = payLater.register("Uday Kiran", creditLimit);
         payLater.printReport(userId);
 
-        int threads = 1000;
+        int threads = 10000;
         CountDownLatch countDownLatch = new CountDownLatch(threads);
         CountDownLatch completedLatch = new CountDownLatch(threads);
 
         for (int i = 0; i < threads; i++) {
-            int purchaseAmount = i % 5;
+            boolean shouldPurchase = (i % 2 == 0);
+
+            int amount = i % 5;
             int noOfInstallments = 1 + i % 3;
             Thread.ofPlatform().start(() -> {
                 try {
                     countDownLatch.countDown();
                     countDownLatch.await();
-                    testPurchase(payLater, userId, purchaseAmount, noOfInstallments);
+
+                    if (shouldPurchase) {
+                        testPurchase(payLater, userId, amount, noOfInstallments);
+                    } else {
+                        tryAction(() -> payLater.repay(userId, amount));
+                    }
                 } catch (InterruptedException exception) {
                     throw new RuntimeException(exception);
                 } finally {

@@ -16,9 +16,9 @@ public final class PayLaterValidations {
         }
     }
 
-    static void assertOutstandingAmountDoesNotExceedCreditLimit(long creditLimitPaise, long outstandingAmountPaise) {
-        if (outstandingAmountPaise > creditLimitPaise) {
-            throw new PayLaterException("Outstanding amount paise exceeds credit limit.");
+    static void assertDeductDoesNotExceedAvailableCreditLimit(long availableCreditLimit, long deductedAmountPaise) {
+        if (availableCreditLimit < deductedAmountPaise) {
+            throw new PayLaterException("Credit limit exceeds for amount: " + deductedAmountPaise);
         }
     }
 }

@@ -35,11 +35,11 @@ public final class PayLater {
 
         assertUserExist(userId, usersById.keySet());
         User user = usersById.get(userId);
-        reconcileUserStatus(user);
+        reconcileUserStatus(user, now);
         assertUserActive(user);
+        assertDeductDoesNotExceedAvailableCreditLimit(user.getAvailableCreditLimitPaise(), amountPaise);
 
-        long outstandingAmountPaise = calculateOutstandingAmountPaise(user.getOutstandingAmountPaise(), amountPaise);
-        assertOutstandingAmountDoesNotExceedCreditLimit(user.getCreditLimitPaise(), outstandingAmountPaise);
+        long outstandingAmountPaise = (user.getOutstandingAmountPaise() + amountPaise);
         user.setOutstandingAmountPaise(outstandingAmountPaise);
 
         Purchase purchase = new Purchase(IdGenerator.generateId("P-"), amountPaise, now);
@@ -53,12 +53,11 @@ public final class PayLater {
         assertUserExist(userId, usersById.keySet());
         User user = usersById.get(userId);
 
-        List<Installment> installmentsToBePaid = streamOfDueInstallments(userId).toList();
+        List<Installment> installmentsToBePaid = streamOfNotPaidInstallments(userId).toList();
         long remainingAmountPaise = amountPaise;
         for (Installment installment : installmentsToBePaid) {
             remainingAmountPaise = installment.pay(remainingAmountPaise);
         }
-
         user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
     }
 
@@ -83,33 +82,38 @@ public final class PayLater {
     }
 
     private long calculateOutstandingAmountPaise(String userId) {
-        return streamOfDueInstallments(userId)
+        return streamOfNotPaidInstallments(userId)
                 .map(Installment::getOutstandingAmount)
                 .mapToLong(Long::longValue)
                 .sum();
     }
 
-    private void reconcileUserStatus(User user) {
-        boolean shouldBlock = overDueCount(user.getId(), LocalDate.now(clock)) >= 3;
+    private void reconcileUserStatus(User user, LocalDate date) {
+        boolean shouldBlock = overDueCount(user.getId(), date) >= 3;
         if (shouldBlock) {
             user.setUserStatus(UserStatus.BLOCKED);
         }
     }
 
     private long overDueCount(String userId, LocalDate date) {
-        return dues(userId, date).size();
+        return overDues(userId, date).size();
     }
 
-    public List<Due> dues(String userId, LocalDate date) {
-        return streamOfDueInstallments(userId)
-                .filter(not(installment -> installment.getDueDate().isAfter(date)))
+    public List<OverDue> overDues(String userId, LocalDate date) {
+        return streamOfOverDueInstallments(userId, date)
                 .map(Mapper::dueFrom)
                 .toList();
     }
 
-    private Stream<Installment> streamOfDueInstallments(String userId) {
+    private Stream<Installment> streamOfOverDueInstallments(String userId, LocalDate date) {
         return installmentsByUserId.getOrDefault(userId, List.of()).stream()
-                .filter(Installment::isDue)
+                .filter(ist -> ist.isOverDue(date))
+                .sorted(Comparator.comparing(Installment::getDueDate));
+    }
+
+    private Stream<Installment> streamOfNotPaidInstallments(String userId) {
+        return installmentsByUserId.getOrDefault(userId, List.of()).stream()
+                .filter(not(Installment::isFullyPaid))
                 .sorted(Comparator.comparing(Installment::getDueDate));
     }
 

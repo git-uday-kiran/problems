@@ -18,9 +18,9 @@ public class Main {
         testPurchaseOverlimit(payLater, userId);
         payLater.purchase(userId, 100, 10);
 
-        printDues(payLater.dues(userId, LocalDate.now().plusMonths(10)));
+        printDues(payLater.overDues(userId, LocalDate.now().plusMonths(10)));
         payLater.repay(userId, 45);
-        printDues(payLater.dues(userId, LocalDate.now().plusMonths(10)));
+        printDues(payLater.overDues(userId, LocalDate.now().plusMonths(10)));
 
         payLater.printReport(userId);
 
@@ -31,10 +31,10 @@ public class Main {
 
     }
 
-    private static void printDues(Collection<Due> dues) {
+    private static void printDues(Collection<OverDue> overDues) {
         System.out.println("--- Dues ---");
-        for (Due due : dues) {
-            System.out.println(due);
+        for (OverDue overDue : overDues) {
+            System.out.println(overDue);
         }
         System.out.println();
     }

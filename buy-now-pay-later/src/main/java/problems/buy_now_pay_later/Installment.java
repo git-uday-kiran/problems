@@ -52,7 +52,7 @@ public final class Installment {
                 && date.isAfter(dueDate);
     }
 
-    public boolean isDue() {
-        return installmentStatus == InstallmentStatus.UNAPID || installmentStatus == InstallmentStatus.PARTIALLY_PAID;
+    public boolean isFullyPaid() {
+        return installmentStatus == InstallmentStatus.FULLY_PAID;
     }
 }

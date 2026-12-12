@@ -33,6 +33,7 @@ public final class KeyLocker {
     }
 
     public interface LockHandler extends AutoCloseable {
+        void close();
     }
 
     private static LockHolder newLockHolder() {

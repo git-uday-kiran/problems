@@ -23,13 +23,22 @@ public class Main {
         clock.advance(Duration.ofDays(6 * 30));
         payLater.printReport(userId);
 
+        testPurchase(payLater, userId, 1, 1);
+
         payLater.repay(userId, 75);
         payLater.printReport(userId);
 
+
     }
 
+
     private static void testPurchaseOverlimit(PayLater payLater, String userId) {
-        tryAction(() -> payLater.purchase(userId, 10000, 2));
+        testPurchase(payLater, userId, 10000, 2);
+    }
+
+    private static void testPurchase(PayLater payLater, String userId, int amountPaise, int noOfInstallments) {
+        System.out.println("Purchasing: " + amountPaise);
+        tryAction(() -> payLater.purchase(userId, amountPaise, noOfInstallments));
     }
 
     private static void tryAction(Runnable runnable) {
@@ -37,6 +46,7 @@ public class Main {
             runnable.run();
         } catch (PayLaterException exception) {
             System.out.println("Rejected: " + exception.getMessage());
+            System.out.println();
         }
     }
 }

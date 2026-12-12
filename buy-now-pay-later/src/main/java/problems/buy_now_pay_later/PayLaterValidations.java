@@ -12,7 +12,7 @@ public final class PayLaterValidations {
 
     static void assertUserActive(User user) {
         if (user.getUserStatus() != UserStatus.ACTIVE) {
-            throw new PayLaterException(String.format("User %s is not active", user.getUserName()));
+            throw new PayLaterException(String.format("User %s is not active, status: %s", user.getUserName(), user.getUserStatus()));
         }
     }
 

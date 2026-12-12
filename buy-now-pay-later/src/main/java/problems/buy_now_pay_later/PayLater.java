@@ -140,8 +140,4 @@ public final class PayLater {
         return installments;
     }
 
-    private static long calculateOutstandingAmountPaise(long currentOutstandingAmountPaise, long purchaseAmountPaise) {
-        return currentOutstandingAmountPaise + purchaseAmountPaise;
-    }
-
 }

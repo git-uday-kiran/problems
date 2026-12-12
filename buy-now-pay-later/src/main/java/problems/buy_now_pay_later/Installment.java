@@ -40,7 +40,7 @@ public final class Installment {
         if (paidAmountPaise == installmentAmountPaise) {
             status = InstallmentStatus.FULLY_PAID;
         } else if (paidAmountPaise == 0) {
-            status = InstallmentStatus.UNAPAID;
+            status = InstallmentStatus.UNPAID;
         } else {
             status = InstallmentStatus.PARTIALLY_PAID;
         }
@@ -48,7 +48,7 @@ public final class Installment {
     }
 
     public boolean isOverdue(LocalDate date) {
-        return (installmentStatus == InstallmentStatus.UNAPAID || installmentStatus == InstallmentStatus.PARTIALLY_PAID)
+        return (installmentStatus == InstallmentStatus.UNPAID || installmentStatus == InstallmentStatus.PARTIALLY_PAID)
                 && date.isAfter(dueDate);
     }
 

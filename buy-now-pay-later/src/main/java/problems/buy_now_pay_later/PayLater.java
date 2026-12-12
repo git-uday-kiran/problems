@@ -56,7 +56,7 @@ public final class PayLater {
     }
 
 
-    public void repay(String userId, long amountPaise) {
+    public long repay(String userId, long amountPaise) {
         try (var ignored = userIdsLocker.lock(userId)) {
             LocalDate now = LocalDate.now(clock);
 
@@ -71,6 +71,7 @@ public final class PayLater {
 
             user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
             reconcileUserStatus(user, now);
+            return remainingAmountPaise;
         }
     }
 

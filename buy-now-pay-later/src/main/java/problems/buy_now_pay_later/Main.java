@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class Main {
     public static void main(String[] args) throws InterruptedException {
@@ -46,6 +47,9 @@ public class Main {
         CountDownLatch countDownLatch = new CountDownLatch(threads);
         CountDownLatch completedLatch = new CountDownLatch(threads);
 
+        AtomicLong totalPurchase = new AtomicLong();
+        AtomicLong totalRepay = new AtomicLong();
+
         for (int i = 0; i < threads; i++) {
             boolean shouldPurchase = (i % 2 == 0);
 
@@ -57,9 +61,15 @@ public class Main {
                     countDownLatch.await();
 
                     if (shouldPurchase) {
-                        testPurchase(payLater, userId, amount, noOfInstallments);
+                        tryAction(() -> {
+                            payLater.purchase(userId, amount, noOfInstallments);
+                            totalPurchase.addAndGet(amount);
+                        });
                     } else {
-                        tryAction(() -> payLater.repay(userId, amount));
+                        tryAction(() -> {
+                            long remainingAmount = payLater.repay(userId, amount);
+                            totalRepay.addAndGet(amount - remainingAmount);
+                        });
                     }
                 } catch (InterruptedException exception) {
                     throw new RuntimeException(exception);
@@ -71,8 +81,12 @@ public class Main {
 
         completedLatch.await();
         long outstandingAmountPaise = payLater.report(userId).outstandingAmountPaise();
-        System.out.println("outstandingAmountPaise = " + outstandingAmountPaise);
+        boolean passed = (outstandingAmountPaise <= creditLimit) && outstandingAmountPaise == (totalPurchase.get() - totalRepay.get());
 
+        System.out.println("outstandingAmountPaise = " + outstandingAmountPaise);
+        System.out.println("totalPurchase = " + totalPurchase);
+        System.out.println("totalRepay = " + totalRepay);
+        System.out.println("Test: " + (passed ? "PASSED" : "FAILED"));
     }
 
 

@@ -50,6 +50,8 @@ public final class PayLater {
     }
 
     public void repay(String userId, long amountPaise) {
+        LocalDate now = LocalDate.now(clock);
+
         assertUserExist(userId, usersById.keySet());
         User user = usersById.get(userId);
 
@@ -59,6 +61,7 @@ public final class PayLater {
             remainingAmountPaise = installment.pay(remainingAmountPaise);
         }
         user.setOutstandingAmountPaise(calculateOutstandingAmountPaise(userId));
+        reconcileUserStatus(user, now);
     }
 
     public void printReport(String userId) {

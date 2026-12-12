@@ -10,7 +10,7 @@ public record Report(
         long creditLimit,
         long availableCreditLimit,
         long outstandingAmountPaise,
-        List<UnpaidInstallment> unpaidInstallment
+        List<UnpaidInstallment> unpaidInstallments
 ) {
     record UnpaidInstallment(LocalDate dueDate, long amount) {
         public static UnpaidInstallment from(Installment installment) {
@@ -27,7 +27,7 @@ public record Report(
 
     @Override
     public String toString() {
-        String overDuesReport = unpaidInstallment.stream()
+        String overDuesReport = unpaidInstallments.stream()
                 .map(UnpaidInstallment::toString)
                 .map(" "::concat)
                 .collect(Collectors.joining());
@@ -38,7 +38,8 @@ public record Report(
                 creditLimits:\t%s
                 availableCreditLimit:\t%s
                 outstandingAmount:\t%s
-                overDues: \n%s
+                unpaidInstallments: \n [Due Date  : Amount]
+                %s
                 """.formatted(userId, userStatus, creditLimit, availableCreditLimit, outstandingAmountPaise, overDuesReport);
     }
 }

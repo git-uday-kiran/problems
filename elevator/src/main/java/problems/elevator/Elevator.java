@@ -1,28 +1,86 @@
 package problems.elevator;
 
-import java.util.ArrayList;
-import java.util.List;
+import lombok.Setter;
 
-public class Elevator {
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.TreeSet;
+import java.util.concurrent.TimeUnit;
 
-    private final List<Floor> upDestinations = new ArrayList<>();
-    private final List<Floor> downDestinations = new ArrayList<>();
+public class Elevator implements Runnable {
 
-    private ElevatorStatus status;
-    private final List<Floor> stops = new ArrayList<>();
+    private final TreeSet<Floor> upStops = new TreeSet<>();
+    private final TreeSet<Floor> downStops = new TreeSet<>(Comparator.reverseOrder());
+
+    private ElevatorStatus currentStatus;
+    private final NextStopStrategy nextStopStrategy;
+
+    @Setter
+    private Floor currentFloor;
+
+    public Elevator(Floor currentFloor, NextStopStrategy nextStopStrategy) {
+        this.currentFloor = currentFloor;
+        this.nextStopStrategy = nextStopStrategy;
+    }
+
+    @Override
+    public void run() {
+        while (true) {
+            switch (currentStatus) {
+                case IDLE -> {
+                    Optional<Floor> nextStop = nextStopStrategy.nextStop(currentFloor, upStops, downStops);
+                    nextStop.ifPresent(this::moveTo);
+                }
+                case GOING_UP -> throw new IllegalStateException("Elevator is already moving up");
+                case GOING_DOWN -> throw new IllegalStateException("Elevator is already moving down");
+            }
+            sleep(1);
+        }
+    }
+
+    private synchronized void moveTo(Floor destinationFloor) {
+        if (currentFloor.compareTo(destinationFloor) == 0) {
+            return;
+        }
+        currentStatus = currentFloor.compareTo(destinationFloor) <= 0 ? ElevatorStatus.GOING_UP : ElevatorStatus.GOING_DOWN;
+        sleep(2);
+        upStops.remove(destinationFloor);
+        downStops.add(destinationFloor);
+        currentStatus = ElevatorStatus.IDLE;
+        currentFloor = destinationFloor;
+    }
 
     public void addStop(Floor floor) {
-        stops.add(floor);
+        switch (currentStatus) {
+            case IDLE -> {
+                if (currentFloor.compareTo(floor) <= 0) {
+                    upStops.add(floor);
+                } else {
+                    downStops.add(floor);
+                }
+            }
+            case GOING_UP -> upStops.add(floor);
+            case GOING_DOWN -> downStops.add(floor);
+        }
     }
 
     public void addStop(Floor floor, StopDirection stopDirection) {
         switch (stopDirection) {
-            case UP -> upDestinations.add(floor);
-            case DOWN -> downDestinations.add(floor);
+            case UP -> upStops.add(floor);
+            case DOWN -> downStops.add(floor);
         }
     }
 
     public boolean isStoppedAt(Floor floor) {
-        return status == ElevatorStatus.IDLE;
+        return currentStatus == ElevatorStatus.IDLE;
     }
+
+    private static void sleep(int seconds) {
+        try {
+            TimeUnit.SECONDS.sleep(seconds);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }

@@ -29,6 +29,7 @@ public final class ElevatorSystem {
         for (Elevator elevator : elevators) {
             if (elevator.isStoppedAt(person.getFloor())) {
                 elevator.addStop(toFloor);
+                return;
             }
         }
     }

@@ -15,6 +15,7 @@
         <module>lru-cache</module>
         <module>in-memory-sql-db</module>
         <module>buy-now-pay-later</module>
+        <module>elevator</module>
     </modules>
     <dependencies>
         <dependency>

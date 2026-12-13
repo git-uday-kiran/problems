@@ -2,10 +2,10 @@ package problems.elevator;
 
 import lombok.Setter;
 
-import java.util.Comparator;
-import java.util.Optional;
-import java.util.TreeSet;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 public class Elevator implements Runnable {
 
@@ -16,6 +16,8 @@ public class Elevator implements Runnable {
     @Setter
     private Floor currentFloor;
     private ElevatorStatus currentStatus;
+
+    private Map<Floor, List<Consumer<Floor>>> stopCallbacks = new ConcurrentHashMap<>();
 
     public Elevator(Floor currentFloor, NextStopStrategy nextStopStrategy) {
         this.currentFloor = currentFloor;
@@ -47,9 +49,10 @@ public class Elevator implements Runnable {
         downStops.add(destinationFloor);
         currentStatus = ElevatorStatus.IDLE;
         currentFloor = destinationFloor;
+        stopCallbacks.getOrDefault(destinationFloor, List.of()).forEach(consumer -> consumer.accept(destinationFloor));
     }
 
-    public void addStop(Floor floor) {
+    public void addStop(Floor floor, Consumer<Floor> stopCallback) {
         switch (currentStatus) {
             case IDLE -> {
                 if (currentFloor.compareTo(floor) <= 0) {
@@ -61,6 +64,9 @@ public class Elevator implements Runnable {
             case GOING_UP -> upStops.add(floor);
             case GOING_DOWN -> downStops.add(floor);
         }
+
+        stopCallbacks.putIfAbsent(floor, new ArrayList<>());
+        stopCallbacks.get(floor).add(stopCallback);
     }
 
     public void addStop(Floor floor, StopDirection stopDirection) {

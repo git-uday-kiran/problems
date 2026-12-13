@@ -28,7 +28,7 @@ public final class ElevatorSystem {
     public void take(Person person, Floor toFloor) {
         for (Elevator elevator : elevators) {
             if (elevator.isStoppedAt(person.getFloor())) {
-                elevator.addStop(toFloor);
+                elevator.addStop(toFloor, person::setFloor);
                 return;
             }
         }

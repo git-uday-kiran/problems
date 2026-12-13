@@ -23,7 +23,8 @@ public final class Main {
         person.waitForElevator();
         person.clickFloor(fourthFloor);
 
-        TimeUnit.SECONDS.sleep(5);
+        TimeUnit.SECONDS.sleep(10);
+        System.out.println("person.getFloor() = " + person.getFloor());
     }
 
     private static ElevatorSystem prepareElevatorSystem(Floor groundFloor, Floor firstFloor, Floor secondFloor, Floor thirdFloor, Floor fourthFloor, Floor fifthFloor) {

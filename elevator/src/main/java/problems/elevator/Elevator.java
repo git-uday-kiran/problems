@@ -48,6 +48,9 @@ public class Elevator implements Runnable {
 
     private synchronized void moveTo(Floor destinationFloor) {
         if (currentFloor.compareTo(destinationFloor) == 0) {
+            upStops.remove(destinationFloor);
+            downStops.remove(destinationFloor);
+            stopCallbacks.getOrDefault(destinationFloor, List.of()).forEach(consumer -> consumer.accept(destinationFloor));
             return;
         }
         currentStatus = currentFloor.compareTo(destinationFloor) <= 0 ? ElevatorStatus.GOING_UP : ElevatorStatus.GOING_DOWN;

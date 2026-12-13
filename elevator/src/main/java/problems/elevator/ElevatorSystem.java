@@ -47,6 +47,6 @@ public final class ElevatorSystem implements Runnable {
 
     @Override
     public void run() {
-        elevators.forEach(Elevator::run);
+        elevators.forEach(Thread.ofPlatform()::start);
     }
 }

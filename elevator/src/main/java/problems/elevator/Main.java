@@ -1,6 +1,5 @@
 package problems.elevator;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public final class Main {
@@ -15,7 +14,11 @@ public final class Main {
         Floor fifthFloor = new Floor(5, new DefaultHallButton());
 
         List<Floor> floors = List.of(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
-        List<Elevator> elevators = new ArrayList<>();
+        NearestNextStopStrategy nextStopStrategy = new NearestNextStopStrategy();
+        List<Elevator> elevators = List.of(
+                new Elevator(groundFloor, nextStopStrategy),
+                new Elevator(secondFloor, nextStopStrategy)
+        );
         ElevatorSystem elevatorSystem = new ElevatorSystem(floors, elevators);
 
         Person person = new Person(elevatorSystem);

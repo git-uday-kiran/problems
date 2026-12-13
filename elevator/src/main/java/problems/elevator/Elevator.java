@@ -9,19 +9,23 @@ import java.util.function.Consumer;
 
 public class Elevator implements Runnable {
 
-    private final TreeSet<Floor> upStops = new TreeSet<>();
-    private final TreeSet<Floor> downStops = new TreeSet<>(Comparator.reverseOrder());
+    private final TreeSet<Floor> upStops;
+    private final TreeSet<Floor> downStops;
     private final NextStopStrategy nextStopStrategy;
+    private final Map<Floor, List<Consumer<Floor>>> stopCallbacks;
 
     @Setter
     private Floor currentFloor;
     private ElevatorStatus currentStatus;
 
-    private Map<Floor, List<Consumer<Floor>>> stopCallbacks = new ConcurrentHashMap<>();
-
     public Elevator(Floor currentFloor, NextStopStrategy nextStopStrategy) {
-        this.currentFloor = currentFloor;
+        this.upStops = new TreeSet<>();
+        this.downStops = new TreeSet<>();
         this.nextStopStrategy = nextStopStrategy;
+        this.stopCallbacks = new ConcurrentHashMap<>();
+
+        this.currentFloor = currentFloor;
+        this.currentStatus = ElevatorStatus.IDLE;
     }
 
     @Override

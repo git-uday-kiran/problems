@@ -8,8 +8,11 @@ public class Elevator {
     private final List<Floor> upDestinations = new ArrayList<>();
     private final List<Floor> downDestinations = new ArrayList<>();
 
-    public void addStop(Floor floor) {
+    private ElevatorStatus status;
+    private final List<Floor> stops = new ArrayList<>();
 
+    public void addStop(Floor floor) {
+        stops.add(floor);
     }
 
     public void addStop(Floor floor, StopDirection stopDirection) {
@@ -20,6 +23,6 @@ public class Elevator {
     }
 
     public boolean isStoppedAt(Floor floor) {
-        return false;
+        return status == ElevatorStatus.IDLE;
     }
 }

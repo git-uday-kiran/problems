@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 
 public class Elevator implements Runnable {
 
+    private final int identifier;
     private final TreeSet<Floor> upStops;
     private final TreeSet<Floor> downStops;
     private final NextStopStrategy nextStopStrategy;
@@ -18,7 +19,8 @@ public class Elevator implements Runnable {
     private Floor currentFloor;
     private ElevatorStatus currentStatus;
 
-    public Elevator(Floor currentFloor, NextStopStrategy nextStopStrategy) {
+    public Elevator(int identifier, Floor currentFloor, NextStopStrategy nextStopStrategy) {
+        this.identifier = identifier;
         this.upStops = new TreeSet<>();
         this.downStops = new TreeSet<>();
         this.nextStopStrategy = nextStopStrategy;
@@ -31,7 +33,7 @@ public class Elevator implements Runnable {
     @Override
     public void run() {
         while (true) {
-            System.out.println("Elevator: " + this.hashCode() + ", " + currentStatus + ", currentFloor: " + currentFloor + " upStops: " + upStops + ", downStops: " + downStops);
+            System.out.println("Elevator: " + this.identifier + ", " + currentStatus + ", currentFloor: " + currentFloor + " upStops: " + upStops + ", downStops: " + downStops);
             switch (currentStatus) {
                 case IDLE -> {
                     Optional<Floor> nextStop = nextStopStrategy.nextStop(currentFloor, upStops, downStops);
@@ -40,7 +42,7 @@ public class Elevator implements Runnable {
                 case GOING_UP -> throw new IllegalStateException("Elevator is already moving up");
                 case GOING_DOWN -> throw new IllegalStateException("Elevator is already moving down");
             }
-            sleep(1);
+            sleep(3);
         }
     }
 

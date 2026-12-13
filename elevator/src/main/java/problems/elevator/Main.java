@@ -30,8 +30,8 @@ public final class Main {
         List<Floor> floors = List.of(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
         NearestNextStopStrategy nextStopStrategy = new NearestNextStopStrategy();
         List<Elevator> elevators = List.of(
-                new Elevator(groundFloor, nextStopStrategy),
-                new Elevator(secondFloor, nextStopStrategy)
+                new Elevator(1, groundFloor, nextStopStrategy),
+                new Elevator(2, secondFloor, nextStopStrategy)
         );
         return new ElevatorSystem(floors, elevators);
     }

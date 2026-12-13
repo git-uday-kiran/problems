@@ -53,7 +53,7 @@ public class Elevator implements Runnable {
         currentStatus = currentFloor.compareTo(destinationFloor) <= 0 ? ElevatorStatus.GOING_UP : ElevatorStatus.GOING_DOWN;
         sleep(2);
         upStops.remove(destinationFloor);
-        downStops.add(destinationFloor);
+        downStops.remove(destinationFloor);
         currentStatus = ElevatorStatus.IDLE;
         currentFloor = destinationFloor;
         stopCallbacks.getOrDefault(destinationFloor, List.of()).forEach(consumer -> consumer.accept(destinationFloor));

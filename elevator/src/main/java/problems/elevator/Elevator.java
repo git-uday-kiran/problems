@@ -11,12 +11,11 @@ public class Elevator implements Runnable {
 
     private final TreeSet<Floor> upStops = new TreeSet<>();
     private final TreeSet<Floor> downStops = new TreeSet<>(Comparator.reverseOrder());
-
-    private ElevatorStatus currentStatus;
     private final NextStopStrategy nextStopStrategy;
 
     @Setter
     private Floor currentFloor;
+    private ElevatorStatus currentStatus;
 
     public Elevator(Floor currentFloor, NextStopStrategy nextStopStrategy) {
         this.currentFloor = currentFloor;
@@ -72,7 +71,7 @@ public class Elevator implements Runnable {
     }
 
     public boolean isStoppedAt(Floor floor) {
-        return currentStatus == ElevatorStatus.IDLE;
+        return currentStatus == ElevatorStatus.IDLE && currentFloor.compareTo(floor) == 0;
     }
 
     private static void sleep(int seconds) {

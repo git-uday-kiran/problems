@@ -14,13 +14,8 @@ public final class Main {
         Floor fourthFloor = new Floor(4);
         Floor fifthFloor = new Floor(5);
 
-        List<Floor> floors = List.of(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
-        NearestNextStopStrategy nextStopStrategy = new NearestNextStopStrategy();
-        List<Elevator> elevators = List.of(
-                new Elevator(groundFloor, nextStopStrategy),
-                new Elevator(secondFloor, nextStopStrategy)
-        );
-        ElevatorSystem elevatorSystem = new ElevatorSystem(floors, elevators);
+        ElevatorSystem elevatorSystem = prepareElevatorSystem(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
+        elevatorSystem.run();
 
         Person person = new Person(elevatorSystem);
         person.setFloor(secondFloor);
@@ -29,5 +24,15 @@ public final class Main {
         person.clickFloor(fourthFloor);
 
         TimeUnit.SECONDS.sleep(5);
+    }
+
+    private static ElevatorSystem prepareElevatorSystem(Floor groundFloor, Floor firstFloor, Floor secondFloor, Floor thirdFloor, Floor fourthFloor, Floor fifthFloor) {
+        List<Floor> floors = List.of(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
+        NearestNextStopStrategy nextStopStrategy = new NearestNextStopStrategy();
+        List<Elevator> elevators = List.of(
+                new Elevator(groundFloor, nextStopStrategy),
+                new Elevator(secondFloor, nextStopStrategy)
+        );
+        return new ElevatorSystem(floors, elevators);
     }
 }

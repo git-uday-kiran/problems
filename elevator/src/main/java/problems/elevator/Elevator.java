@@ -31,6 +31,7 @@ public class Elevator implements Runnable {
     @Override
     public void run() {
         while (true) {
+            System.out.println("Elevator: " + this.hashCode() + ", " + currentStatus + ", currentFloor: " + currentFloor);
             switch (currentStatus) {
                 case IDLE -> {
                     Optional<Floor> nextStop = nextStopStrategy.nextStop(currentFloor, upStops, downStops);

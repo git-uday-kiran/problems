@@ -2,8 +2,10 @@ package problems.elevator;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
-public class Person {
+@ToString
+public final class Person {
 
     @Getter
     @Setter

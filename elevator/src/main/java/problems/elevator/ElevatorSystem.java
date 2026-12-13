@@ -3,7 +3,7 @@ package problems.elevator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-public final class ElevatorSystem {
+public final class ElevatorSystem implements Runnable {
 
     private final List<Floor> floors;
     private final List<Elevator> elevators;
@@ -45,4 +45,8 @@ public final class ElevatorSystem {
         }
     }
 
+    @Override
+    public void run() {
+        elevators.forEach(Elevator::run);
+    }
 }

@@ -9,12 +9,25 @@ public class Person {
     @Setter
     private Floor floor;
 
-    public void clickUp(ElevatorSystem elevatorSystem) {
+    private final ElevatorSystem elevatorSystem;
+
+    public Person(ElevatorSystem elevatorSystem) {
+        this.elevatorSystem = elevatorSystem;
+    }
+
+    public void clickUp() {
         elevatorSystem.clickUp(this);
     }
 
-    public void clickDown(ElevatorSystem elevatorSystem) {
+    public void clickDown() {
         elevatorSystem.clickDown(this);
     }
 
+    public void waitForElevator() throws InterruptedException {
+        elevatorSystem.waitForElevator(this);
+    }
+
+    public void clickFloor(Floor fourthFloor) {
+        elevatorSystem.take(this, fourthFloor);
+    }
 }

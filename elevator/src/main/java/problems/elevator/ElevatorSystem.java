@@ -1,6 +1,7 @@
 package problems.elevator;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public final class ElevatorSystem {
 
@@ -21,6 +22,25 @@ public final class ElevatorSystem {
     public void clickDown(Person person) {
         for (Elevator elevator : elevators) {
             elevator.addStop(person.getFloor(), StopDirection.DOWN);
+        }
+    }
+
+    public void take(Person person, Floor toFloor) {
+        for (Elevator elevator : elevators) {
+            if (elevator.isStoppedAt(person.getFloor())) {
+                elevator.addStop(toFloor);
+            }
+        }
+    }
+
+    public void waitForElevator(Person person) throws InterruptedException {
+        while (true) {
+            for (Elevator elevator : elevators) {
+                if (elevator.isStoppedAt(person.getFloor())) {
+                    return;
+                }
+            }
+            TimeUnit.SECONDS.sleep(1);
         }
     }
 

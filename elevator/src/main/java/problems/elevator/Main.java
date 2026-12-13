@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         System.out.println(" ---- Elevator ----");
 
         Floor groundFloor = new Floor(0, new DefaultHallButton());
@@ -18,8 +18,10 @@ public final class Main {
         List<Elevator> elevators = new ArrayList<>();
         ElevatorSystem elevatorSystem = new ElevatorSystem(floors, elevators);
 
-        Person person = new Person();
+        Person person = new Person(elevatorSystem);
         person.setFloor(secondFloor);
-        person.clickUp(elevatorSystem);
+        person.clickUp();
+        person.waitForElevator();
+        person.clickFloor(fourthFloor);
     }
 }

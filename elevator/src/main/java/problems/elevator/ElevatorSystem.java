@@ -13,11 +13,15 @@ public final class ElevatorSystem {
     }
 
     public void clickUp(Person person) {
-
+        for (Elevator elevator : elevators) {
+            elevator.addStop(person.getFloor(), StopDirection.UP);
+        }
     }
 
     public void clickDown(Person person) {
-
+        for (Elevator elevator : elevators) {
+            elevator.addStop(person.getFloor(), StopDirection.DOWN);
+        }
     }
 
 }

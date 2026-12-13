@@ -1,6 +1,7 @@
 package problems.elevator;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public final class Main {
     public static void main(String[] args) throws InterruptedException {
@@ -26,5 +27,7 @@ public final class Main {
         person.clickUp();
         person.waitForElevator();
         person.clickFloor(fourthFloor);
+
+        TimeUnit.SECONDS.sleep(5);
     }
 }

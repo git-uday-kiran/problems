@@ -30,6 +30,10 @@ public class Elevator {
         }
     }
 
+    public void addStop(Floor floor) {
+        stops.add(floor);
+    }
+
     public void addStop(Floor floor, Consumer<Floor> stopCallback) {
         stops.add(floor);
         stopCallbacks.putIfAbsent(floor, new ArrayList<>());

@@ -19,7 +19,6 @@ public final class Main {
         Person person = new Person(elevatorSystem);
         person.setFloor(secondFloor);
         person.clickUp();
-        person.waitForElevator();
         person.clickFloor(fourthFloor);
 
         TimeUnit.SECONDS.sleep(10);

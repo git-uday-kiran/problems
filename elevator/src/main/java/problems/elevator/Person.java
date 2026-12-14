@@ -25,10 +25,6 @@ public final class Person {
         elevatorSystem.clickDown(this);
     }
 
-    public void waitForElevator() throws InterruptedException {
-        elevatorSystem.waitForElevator(this);
-    }
-
     public void clickFloor(Floor fourthFloor) {
         elevatorSystem.take(this, fourthFloor);
     }

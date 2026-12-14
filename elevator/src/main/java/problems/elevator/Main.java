@@ -15,7 +15,6 @@ public final class Main {
         Floor fifthFloor = new Floor(5);
 
         ElevatorSystem elevatorSystem = prepareElevatorSystem(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
-        elevatorSystem.run();
 
         Person person = new Person(elevatorSystem);
         person.setFloor(secondFloor);
@@ -28,12 +27,13 @@ public final class Main {
     }
 
     private static ElevatorSystem prepareElevatorSystem(Floor groundFloor, Floor firstFloor, Floor secondFloor, Floor thirdFloor, Floor fourthFloor, Floor fifthFloor) {
+        DirectionStrategy directionStrategy = new DefaultDirectionStrategy();
         List<Floor> floors = List.of(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
-        NearestNextStopStrategy nextStopStrategy = new NearestNextStopStrategy();
+
         List<Elevator> elevators = List.of(
-                new Elevator(1, groundFloor, nextStopStrategy),
-                new Elevator(2, secondFloor, nextStopStrategy)
+                new Elevator(floors, groundFloor, directionStrategy),
+                new Elevator(floors, secondFloor, directionStrategy)
         );
-        return new ElevatorSystem(floors, elevators);
+        return new ElevatorSystem(elevators);
     }
 }

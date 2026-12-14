@@ -8,17 +8,22 @@ public class Elevator {
     private final TreeSet<Floor> stops;
     private final Map<Floor, List<Consumer<Floor>>> stopCallbacks;
 
-    private final List<Floor> floors;
-    private Direction direction;
     private int currentFloorIndex;
+    private final List<Floor> floors;
 
-    public Elevator(List<Floor> floors, Floor currentFloor) {
+    private Direction direction;
+    private final DirectionStrategy directionStrategy;
+
+
+    public Elevator(List<Floor> floors, Floor currentFloor, DirectionStrategy directionStrategy) {
         this.stops = new TreeSet<>();
         this.stopCallbacks = new HashMap<>();
 
         this.floors = floors;
-        this.direction = Direction.IDLE;
         this.currentFloorIndex = floors.indexOf(currentFloor);
+
+        this.direction = Direction.IDLE;
+        this.directionStrategy = directionStrategy;
 
         if (currentFloorIndex == -1) {
             throw new IllegalStateException("Floor " + currentFloor + " does not exist");
@@ -38,7 +43,7 @@ public class Elevator {
             return;
         }
 
-        Direction nextDirection = nextDirection();
+        Direction nextDirection = directionStrategy.nextDirection(this);
         switch (nextDirection) {
             case IDLE -> {
             }
@@ -46,10 +51,6 @@ public class Elevator {
             case GOING_DOWN -> currentFloorIndex--;
         }
         direction = nextDirection;
-    }
-
-    private Direction nextDirection() {
-        throw new UnsupportedOperationException();
     }
 
     private void stoppedAt(Floor floor) {

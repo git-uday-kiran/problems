@@ -1,16 +1,20 @@
 package problems.elevator;
 
+import lombok.Getter;
+
 import java.util.*;
 import java.util.function.Consumer;
 
 public class Elevator {
 
+    @Getter
     private final TreeSet<Floor> stops;
     private final Map<Floor, List<Consumer<Floor>>> stopCallbacks;
 
     private int currentFloorIndex;
     private final List<Floor> floors;
 
+    @Getter
     private Direction direction;
     private final DirectionStrategy directionStrategy;
 
@@ -28,6 +32,10 @@ public class Elevator {
         if (currentFloorIndex == -1) {
             throw new IllegalStateException("Floor " + currentFloor + " does not exist");
         }
+    }
+
+    public Floor getCurrentFloor() {
+        return floors.get(currentFloorIndex);
     }
 
     public void addStop(Floor floor) {

@@ -1,5 +1,5 @@
 package problems.elevator;
 
-public enum ElevatorStatus {
+public enum Direction {
     IDLE, GOING_UP, GOING_DOWN
 }

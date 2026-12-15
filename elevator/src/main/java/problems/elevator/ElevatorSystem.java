@@ -11,15 +11,6 @@ public final class ElevatorSystem {
         this.elevators = elevators;
     }
 
-    public void clickUp(Person person) {
-    }
-
-    public void clickDown(Person person) {
-    }
-
-    public void take(Person person, Floor toFloor) {
-    }
-
     public void take(Floor from, Floor to, Consumer<Floor> onPickup, Consumer<Floor> onDrop) {
         PickupDirection pickupDirection = resolvePickupDirection(from, to);
         Elevator elevator = assignElevatorForPickup(from, pickupDirection);
@@ -44,7 +35,7 @@ public final class ElevatorSystem {
         return minScoredElevator;
     }
 
-    public int score(Elevator elevator, Floor floor, PickupDirection pickupDirection) {
+    private int score(Elevator elevator, Floor floor, PickupDirection pickupDirection) {
         Direction direction = elevator.getDirection();
         int distance = distance(elevator.getCurrentFloor(), floor);
 

@@ -38,6 +38,10 @@ public class Elevator {
         return floors.get(currentFloorIndex);
     }
 
+    public int noOfFloors() {
+        return floors.size();
+    }
+
     public void addStop(Floor floor) {
         stops.add(floor);
     }

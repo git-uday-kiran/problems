@@ -1,7 +1,6 @@
 package problems.elevator;
 
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 public final class Main {
     public static void main(String[] args) throws InterruptedException {
@@ -16,13 +15,6 @@ public final class Main {
 
         ElevatorSystem elevatorSystem = prepareElevatorSystem(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
 
-        Person person = new Person(elevatorSystem);
-        person.setFloor(secondFloor);
-        person.clickUp();
-        person.clickFloor(fourthFloor);
-
-        TimeUnit.SECONDS.sleep(10);
-        System.out.println("person.getFloor() = " + person.getFloor());
     }
 
     private static ElevatorSystem prepareElevatorSystem(Floor groundFloor, Floor firstFloor, Floor secondFloor, Floor thirdFloor, Floor fourthFloor, Floor fifthFloor) {

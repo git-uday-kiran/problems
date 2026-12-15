@@ -1,6 +1,8 @@
 package problems.elevator;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 public final class Main {
     public static void main(String[] args) throws InterruptedException {
@@ -16,9 +18,23 @@ public final class Main {
         ElevatorSystem system = prepareElevatorSystem(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
 
         for (int steps = 0; steps < 20; steps++) {
-
+            if (steps == 0 || steps == 3) {
+                int person = steps;
+                Consumer<Floor> onPickup = floor -> System.out.println("Elevator arrived on " + floor.number() + " for " + person);
+                Consumer<Floor> onDrop = floor -> System.out.println("Elevator stopped at " + floor.number() + " for " + person);
+                system.take(firstFloor, secondFloor, onPickup, onDrop);
+            }
+            system.printStatus();
+            sleep(1);
         }
 
+    }
+
+    private static void sleep(int seconds) {
+        try {
+            TimeUnit.SECONDS.sleep(seconds);
+        } catch (InterruptedException ignored) {
+        }
     }
 
     private static ElevatorSystem prepareElevatorSystem(Floor groundFloor, Floor firstFloor, Floor secondFloor, Floor thirdFloor, Floor fourthFloor, Floor fifthFloor) {

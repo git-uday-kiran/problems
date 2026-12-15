@@ -24,6 +24,7 @@ public final class Main {
                 Consumer<Floor> onDrop = floor -> System.out.println("Elevator stopped at " + floor.number() + " for " + person);
                 system.take(firstFloor, secondFloor, onPickup, onDrop);
             }
+            system.step();
             system.printStatus();
             sleep(1);
         }

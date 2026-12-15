@@ -41,9 +41,10 @@ public final class Main {
         DirectionStrategy directionStrategy = new DefaultDirectionStrategy();
         List<Floor> floors = List.of(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
 
+        int personsCapacity = 2;
         List<Elevator> elevators = List.of(
-                new Elevator(floors, groundFloor, directionStrategy),
-                new Elevator(floors, secondFloor, directionStrategy)
+                new Elevator(floors, groundFloor, directionStrategy, personsCapacity),
+                new Elevator(floors, secondFloor, directionStrategy, personsCapacity)
         );
         return new ElevatorSystem(elevators);
     }

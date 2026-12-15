@@ -18,8 +18,10 @@ public class Elevator {
     private Direction direction;
     private final DirectionStrategy directionStrategy;
 
+    private final int personCapacity;
 
-    public Elevator(List<Floor> floors, Floor currentFloor, DirectionStrategy directionStrategy) {
+    public Elevator(List<Floor> floors, Floor currentFloor, DirectionStrategy directionStrategy, int personCapacity) {
+        this.personCapacity = personCapacity;
         this.stops = new TreeSet<>();
         this.stopCallbacks = new HashMap<>();
 
@@ -40,6 +42,10 @@ public class Elevator {
 
     public int noOfFloors() {
         return floors.size();
+    }
+
+    public boolean doesOverweight(int noOfPersons) {
+        return noOfPersons > personCapacity;
     }
 
     public void addStop(Floor floor, Consumer<Floor> stopCallback) {

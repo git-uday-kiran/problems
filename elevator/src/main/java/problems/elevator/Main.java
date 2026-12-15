@@ -15,11 +15,11 @@ public final class Main {
 
         ElevatorSystem system = prepareElevatorSystem(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
 
-        for (int steps = 0; steps < 5; steps++) {
+        for (int steps = 0; steps < 10; steps++) {
             if (steps == 0 || steps == 3) {
                 int person = steps;
-                Consumer<Floor> onPickup = floor -> System.out.println("Elevator arrived on " + floor.number() + " for " + person + "\n");
-                Consumer<Floor> onDrop = floor -> System.out.println("Elevator stopped at " + floor.number() + " for " + person + "\n");
+                Consumer<Floor> onPickup = floor -> System.out.println("Elevator arrived on floor " + floor.number() + " for person: " + person + "\n");
+                Consumer<Floor> onDrop = floor -> System.out.println("Elevator stopped at floor " + floor.number() + " for person: " + person + "\n");
                 system.take(firstFloor, secondFloor, onPickup, onDrop);
             }
             system.step();

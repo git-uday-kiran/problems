@@ -1,17 +1,17 @@
 package problems.elevator;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public final class ElevatorSystem {
 
     private final List<Elevator> elevators;
-    private final List<Runnable> pendingTasks;
+    private final List<Supplier<Boolean>> pendingTasks;
     private final Map<Elevator, Integer> elevatorLoads;
 
     public ElevatorSystem(List<Elevator> elevators) {
@@ -21,12 +21,19 @@ public final class ElevatorSystem {
     }
 
     public void take(Floor from, Floor to, Consumer<Floor> onPickup, Consumer<Floor> onDrop) {
+        if (!tryTake(from, to, onPickup, onDrop)) {
+            pendingTasks.add(() -> tryTake(from, to, onPickup, onDrop));
+        }
+    }
+
+    public boolean tryTake(Floor from, Floor to, Consumer<Floor> onPickup, Consumer<Floor> onDrop) {
         PickupDirection pickupDirection = resolvePickupDirection(from, to);
         Elevator elevator = assignElevatorForPickup(from, pickupDirection);
         if (elevator.doesOverweight(elevatorLoads.get(elevator) + 1)) {
-            pendingTasks.add(() -> take(from, to, onPickup, onDrop));
+            return false;
         } else {
             elevator.addStop(from, onPickup.andThen(increaseLoad(elevator)).andThen(addStop(elevator, to, onDrop)));
+            return true;
         }
     }
 
@@ -92,7 +99,12 @@ public final class ElevatorSystem {
     }
 
     public void step() {
-        pendingTasks.forEach(Runnable::run);
+        for (Supplier<Boolean> pendingTask : pendingTasks) {
+            Boolean result = pendingTask.get();
+            if (result) {
+                pendingTasks.remove(pendingTask);
+            }
+        }
         elevators.forEach(Elevator::step);
     }
 }

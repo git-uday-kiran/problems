@@ -85,6 +85,6 @@ public class Elevator {
     public String currentStatus() {
         List<Integer> currentStops = getStops().stream().map(Floor::number).toList();
         return """
-                Current Floor: %d, Direction: %s, Stops: %s""".formatted(getCurrentFloor().number(), getDirection(), currentStops);
+                Elevator: %d, Current Floor: %d, Direction: %s, Stops: %s""".formatted(this.hashCode(), getCurrentFloor().number(), getDirection(), currentStops);
     }
 }

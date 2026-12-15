@@ -66,6 +66,13 @@ public class Elevator {
     }
 
     private void stoppedAt(Floor floor) {
-        stopCallbacks.getOrDefault(floor, List.of()).forEach(consumer -> consumer.accept(floor));
+        executeCallbacks(floor);
+    }
+
+    private void executeCallbacks(Floor floor) {
+        for (Consumer<Floor> consumer : stopCallbacks.getOrDefault(floor, List.of())) {
+            consumer.accept(floor);
+        }
+        stopCallbacks.remove(floor);
     }
 }

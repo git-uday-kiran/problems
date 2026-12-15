@@ -23,7 +23,7 @@ public final class ElevatorSystem {
     public void take(Floor from, Floor to, Consumer<Floor> onPickup, Consumer<Floor> onDrop) {
         PickupDirection pickupDirection = resolvePickupDirection(from, to);
         Elevator elevator = assignElevatorForPickup(from, pickupDirection);
-        elevator.addStop(from, onPickup.andThen(onDrop));
+        elevator.addStop(from, onPickup.andThen(pickUpFloor -> elevator.addStop(to, onDrop)));
     }
 
     private PickupDirection resolvePickupDirection(Floor from, Floor to) {

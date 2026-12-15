@@ -6,8 +6,6 @@ import java.util.function.Consumer;
 
 public final class Main {
     public static void main(String[] args) throws InterruptedException {
-        System.out.println(" ---- Elevator ----");
-
         Floor groundFloor = new Floor(0);
         Floor firstFloor = new Floor(1);
         Floor secondFloor = new Floor(2);
@@ -17,11 +15,11 @@ public final class Main {
 
         ElevatorSystem system = prepareElevatorSystem(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
 
-        for (int steps = 0; steps < 20; steps++) {
+        for (int steps = 0; steps < 5; steps++) {
             if (steps == 0 || steps == 3) {
                 int person = steps;
-                Consumer<Floor> onPickup = floor -> System.out.println("Elevator arrived on " + floor.number() + " for " + person);
-                Consumer<Floor> onDrop = floor -> System.out.println("Elevator stopped at " + floor.number() + " for " + person);
+                Consumer<Floor> onPickup = floor -> System.out.println("Elevator arrived on " + floor.number() + " for " + person + "\n");
+                Consumer<Floor> onDrop = floor -> System.out.println("Elevator stopped at " + floor.number() + " for " + person + "\n");
                 system.take(firstFloor, secondFloor, onPickup, onDrop);
             }
             system.step();

@@ -2,6 +2,7 @@ package problems.elevator;
 
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public final class ElevatorSystem {
 
@@ -15,6 +16,15 @@ public final class ElevatorSystem {
         PickupDirection pickupDirection = resolvePickupDirection(from, to);
         Elevator elevator = assignElevatorForPickup(from, pickupDirection);
         elevator.addStop(from, onPickup.andThen(pickUpFloor -> elevator.addStop(to, onDrop)));
+    }
+
+    public void printStatus() {
+        String status = elevators.stream()
+                .map(Elevator::currentStatus)
+                .collect(Collectors.joining("\n"));
+        System.out.println(" -------- ELEVATORS STATUS -----------");
+        System.out.println(status);
+        System.out.println();
     }
 
     private PickupDirection resolvePickupDirection(Floor from, Floor to) {

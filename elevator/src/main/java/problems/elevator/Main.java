@@ -13,7 +13,11 @@ public final class Main {
         Floor fourthFloor = new Floor(4);
         Floor fifthFloor = new Floor(5);
 
-        ElevatorSystem elevatorSystem = prepareElevatorSystem(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
+        ElevatorSystem system = prepareElevatorSystem(groundFloor, firstFloor, secondFloor, thirdFloor, fourthFloor, fifthFloor);
+
+        for (int steps = 0; steps < 20; steps++) {
+
+        }
 
     }
 

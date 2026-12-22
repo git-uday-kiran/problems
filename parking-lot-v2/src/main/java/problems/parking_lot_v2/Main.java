@@ -9,6 +9,7 @@ public class Main {
 
         Clock clock = Clock.systemUTC();
         SlotManager slotManager = new SlotManager();
+        slotManager.registerNewSlot(1, VehicleType.BIKE);
 
         ParkingLot parkingLot = new ParkingLot(clock, slotManager);
         tryIt(() -> {

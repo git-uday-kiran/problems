@@ -8,9 +8,15 @@ public final class Slot {
     private boolean available;
     private String occupiedId;
 
+    @Getter
+    private final int floor;
+    @Getter
     private final VehicleType vehicleType;
 
-    public Slot(VehicleType vehicleType) {
+    public Slot(int floor, VehicleType vehicleType) {
+        this.available = true;
+        this.occupiedId = null;
+        this.floor = floor;
         this.vehicleType = vehicleType;
     }
 
@@ -23,6 +29,10 @@ public final class Slot {
     public synchronized void free(String id) {
         this.occupiedId = null;
         this.available = false;
+    }
+
+    public boolean isSupported(VehicleType vehicleType) {
+        return this.vehicleType.equals(vehicleType);
     }
 
 }

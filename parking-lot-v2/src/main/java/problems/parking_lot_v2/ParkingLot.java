@@ -30,7 +30,7 @@ public final class ParkingLot {
             Slot slot = slotManager.findNearestAvailableSlot(vehicleType).orElseThrow(() -> new ParkingLotV2Exception("Slot is not available for: " + vehicleType));
             String allocatedId = slot.allocate(vehicleType, idGenerator);
             long timestamp = clock.millis();
-            return new Receipt(allocatedId, timestamp);
+            return new Receipt(allocatedId, timestamp, slot.getFloor());
         } finally {
             lock.unlock();
         }

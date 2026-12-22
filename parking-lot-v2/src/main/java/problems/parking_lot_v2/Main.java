@@ -1,6 +1,7 @@
 package problems.parking_lot_v2;
 
 import java.time.Clock;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 public class Main {
@@ -15,8 +16,17 @@ public class Main {
         tryIt(() -> {
             Receipt receipt = parkingLot.park(VehicleType.BIKE);
             System.out.println("receipt = " + receipt);
+            long chargedPrice = parkingLot.unpark(receipt.id());
+            System.out.println("Charged Price: " + chargedPrice);
         });
 
+    }
+
+    static void sleep(int seconds) {
+        try {
+            TimeUnit.SECONDS.sleep(seconds);
+        } catch (InterruptedException ignored) {
+        }
     }
 
     static void tryIt(Runnable action) {

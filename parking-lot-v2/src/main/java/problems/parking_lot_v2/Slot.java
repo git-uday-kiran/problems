@@ -21,18 +21,29 @@ public final class Slot {
     }
 
     public synchronized String allocate(VehicleType vehicleType, ReceiptIdGenerator idGenerator) {
+        if (!isSupported(vehicleType)) {
+            throw new ParkingLotV2Exception("Slot is not supported for:" + vehicleType);
+        }
+
         this.available = false;
         this.occupiedId = idGenerator.generate();
         return this.occupiedId;
     }
 
     public synchronized void free(String id) {
+        if (!isOccupiedBy(id)) {
+            throw new ParkingLotV2Exception("Slot is not occupied by:" + id);
+        }
         this.occupiedId = null;
         this.available = false;
     }
 
     public boolean isSupported(VehicleType vehicleType) {
         return this.vehicleType.equals(vehicleType);
+    }
+
+    public boolean isOccupiedBy(String id) {
+        return this.occupiedId.equals(id);
     }
 
 }

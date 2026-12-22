@@ -19,9 +19,20 @@ public final class SlotManager {
     public Optional<Slot> findNearestAvailableSlot(VehicleType vehicleType) {
         for (Map.Entry<Integer, List<Slot>> floorSlots : slotsByFloor.entrySet()) {
             List<Slot> slots = floorSlots.getValue();
-            System.out.println("slots = " + slots);
             for (Slot slot : slots) {
                 if (slot.isAvailable() && slot.isSupported(vehicleType)) {
+                    return Optional.of(slot);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Slot> findSlotByOccupiedId(String id) {
+        for (Map.Entry<Integer, List<Slot>> floorSlots : slotsByFloor.entrySet()) {
+            List<Slot> slots = floorSlots.getValue();
+            for (Slot slot : slots) {
+                if (slot.isOccupiedBy(id)) {
                     return Optional.of(slot);
                 }
             }

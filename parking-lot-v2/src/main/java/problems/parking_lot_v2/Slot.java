@@ -14,7 +14,7 @@ public final class Slot {
         this.vehicleType = vehicleType;
     }
 
-    public synchronized String allot(VehicleType vehicleType, ReceiptIdGenerator idGenerator) {
+    public synchronized String allocate(VehicleType vehicleType, ReceiptIdGenerator idGenerator) {
         this.available = false;
         this.occupiedId = idGenerator.generate();
         return this.occupiedId;

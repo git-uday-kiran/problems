@@ -27,20 +27,18 @@ public class Main {
 
             Receipt bike2 = lot.park(VehicleType.BIKE);
             bike2.print();
-            long bike2Charge = lot.unpark(bike2.id());
+
+            tryIt(() -> lot.park(VehicleType.BIKE));
+            long bik2Charge = lot.unpark(bike2.id());
+            System.out.println("Bike 2 Charge : " + bik2Charge);
 
             Receipt bike3 = lot.park(VehicleType.BIKE);
             bike3.print();
-            tryIt(() -> lot.park(VehicleType.BIKE));
-            long bik3Charge = lot.unpark(bike2.id());
-
-            Receipt bike4 = lot.park(VehicleType.BIKE);
-            bike4.print();
 
             int bikeFreeSlots = lot.noOfAvailableSlots(VehicleType.BIKE);
             System.out.println("bikeFreeSlots (Expect 0) = " + bikeFreeSlots);
             long bik1Charge = lot.unpark(bike1.id());
-            long bik4Charge = lot.unpark(bike4.id());
+            long bik3Charge = lot.unpark(bike3.id());
             bikeFreeSlots = lot.noOfAvailableSlots(VehicleType.BIKE);
             System.out.println("bikeFreeSlots (Excpect 2) = " + bikeFreeSlots);
 

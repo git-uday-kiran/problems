@@ -12,5 +12,6 @@ public record Receipt(
         System.out.println(" timestamp = " + timestamp);
         System.out.println(" floor = " + floor);
         System.out.println(" vehicleType = " + vehicleType);
+        System.out.println();
     }
 }

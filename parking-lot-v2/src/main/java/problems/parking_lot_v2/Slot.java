@@ -2,6 +2,8 @@ package problems.parking_lot_v2;
 
 import lombok.Getter;
 
+import java.util.Objects;
+
 public final class Slot {
 
     @Getter
@@ -43,7 +45,7 @@ public final class Slot {
     }
 
     public boolean isOccupiedBy(String id) {
-        return this.occupiedId.equals(id);
+        return Objects.equals(this.occupiedId, id);
     }
 
 }

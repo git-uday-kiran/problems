@@ -11,9 +11,19 @@ public class Main {
         SlotManager slotManager = new SlotManager();
 
         ParkingLot parkingLot = new ParkingLot(clock, slotManager);
-        Receipt receipt = tryIt(() -> parkingLot.park(VehicleType.BIKE));
-        System.out.println("receipt = " + receipt);
+        tryIt(() -> {
+            Receipt receipt = parkingLot.park(VehicleType.BIKE);
+            System.out.println("receipt = " + receipt);
+        });
 
+    }
+
+    static void tryIt(Runnable action) {
+        try {
+            action.run();
+        } catch (ParkingLotV2Exception exception) {
+            System.out.println("Rejected: " + exception.getMessage());
+        }
     }
 
     static <T> T tryIt(Supplier<T> action) {

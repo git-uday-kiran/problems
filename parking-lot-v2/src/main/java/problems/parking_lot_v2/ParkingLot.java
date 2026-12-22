@@ -41,7 +41,7 @@ public final class ParkingLot {
             String allocatedId = slot.allocate(vehicleType, idGenerator);
             long timestamp = clock.millis();
 
-            Receipt receipt = new Receipt(allocatedId, timestamp, slot.getFloor());
+            Receipt receipt = new Receipt(allocatedId, timestamp, slot.getFloor(), vehicleType);
             receiptStorage.put(allocatedId, receipt);
             return receipt;
         } finally {

@@ -23,15 +23,19 @@ public class Main {
         ParkingLot lot = new ParkingLot(clock, slotManager, priceCalculator);
         tryIt(() -> {
             Receipt bike1 = lot.park(VehicleType.BIKE);
+            bike1.print();
 
             Receipt bike2 = lot.park(VehicleType.BIKE);
+            bike2.print();
             long bike2Charge = lot.unpark(bike2.id());
 
             Receipt bike3 = lot.park(VehicleType.BIKE);
+            bike3.print();
             tryIt(() -> lot.park(VehicleType.BIKE));
             long bik3Charge = lot.unpark(bike2.id());
 
             Receipt bike4 = lot.park(VehicleType.BIKE);
+            bike4.print();
 
             int bikeFreeSlots = lot.noOfAvailableSlots(VehicleType.BIKE);
             System.out.println("bikeFreeSlots (Expect 0) = " + bikeFreeSlots);
@@ -43,6 +47,7 @@ public class Main {
             int carFreeSlots = lot.noOfAvailableSlots(VehicleType.CAR);
             System.out.println("carFreeSlots (Expect 1) = " + carFreeSlots);
             Receipt car = lot.park(VehicleType.CAR);
+            car.print();
             carFreeSlots = lot.noOfAvailableSlots(VehicleType.CAR);
             System.out.println("carFreeSlots (Expect 0) = " + carFreeSlots);
             long carCharge = lot.unpark(car.id());

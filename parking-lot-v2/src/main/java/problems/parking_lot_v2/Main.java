@@ -1,6 +1,7 @@
 package problems.parking_lot_v2;
 
 import java.time.Clock;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
@@ -12,7 +13,12 @@ public class Main {
         SlotManager slotManager = new SlotManager();
         slotManager.registerNewSlot(1, VehicleType.BIKE);
 
-        ParkingLot parkingLot = new ParkingLot(clock, slotManager);
+        HourlyPriceCalculator priceCalculator = new HourlyPriceCalculator(Map.of(
+                VehicleType.BIKE, 100L,
+                VehicleType.CAR, 200L
+        ));
+
+        ParkingLot parkingLot = new ParkingLot(clock, slotManager, priceCalculator);
         tryIt(() -> {
             Receipt receipt = parkingLot.park(VehicleType.BIKE);
             System.out.println("receipt = " + receipt);

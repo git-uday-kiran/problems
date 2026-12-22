@@ -12,11 +12,14 @@ public final class ParkingLot {
     private final SlotManager slotManager;
     private final ReceiptIdGenerator idGenerator;
     private final Map<VehicleType, ReentrantLock> locksByVehicleType;
+    private final PriceCalculator priceCalculator;
+
     private final Map<String, Receipt> receiptStorage;
 
-    public ParkingLot(Clock clock, SlotManager slotManager) {
+    public ParkingLot(Clock clock, SlotManager slotManager, PriceCalculator priceCalculator) {
         this.clock = clock;
         this.slotManager = slotManager;
+        this.priceCalculator = priceCalculator;
         this.idGenerator = new ReceiptIdGenerator();
         this.locksByVehicleType = new ConcurrentHashMap<>();
         this.receiptStorage = new ConcurrentHashMap<>();
@@ -61,8 +64,6 @@ public final class ParkingLot {
         long parkedTimestamp = receipt.timestamp();
         long unparkedTimestamp = clock.millis();
         Duration parkedDuration = Duration.ofMillis(unparkedTimestamp - parkedTimestamp);
-
-        PriceCalculator priceCalculator = vehicleType.getPriceCalculator();
         return priceCalculator.calculate(vehicleType, parkedDuration);
     }
 

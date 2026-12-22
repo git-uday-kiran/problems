@@ -29,6 +29,10 @@ public final class ParkingLot {
         }
     }
 
+    public int noOfAvailableSlots(VehicleType vehicleType) {
+        return slotManager.noOfAvailableSlots(vehicleType);
+    }
+
     public Receipt park(VehicleType vehicleType) {
         ReentrantLock lock = locksByVehicleType.get(vehicleType);
         lock.lock();

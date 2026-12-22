@@ -5,4 +5,10 @@ public record Receipt(
         long timestamp,
         int floor
 ) {
+    public void print() {
+        System.out.println("Receipt:");
+        System.out.println(" id = " + id);
+        System.out.println(" timestamp = " + timestamp);
+        System.out.println(" floor = " + floor);
+    }
 }

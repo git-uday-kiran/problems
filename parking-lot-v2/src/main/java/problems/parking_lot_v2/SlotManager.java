@@ -16,6 +16,20 @@ public final class SlotManager {
         slotsByFloor.get(floor).add(slot);
     }
 
+
+    public int noOfAvailableSlots(VehicleType vehicleType) {
+        int count = 0;
+        for (Map.Entry<Integer, List<Slot>> floorSlots : slotsByFloor.entrySet()) {
+            List<Slot> slots = floorSlots.getValue();
+            for (Slot slot : slots) {
+                if (slot.isAvailable() && slot.isSupported(vehicleType)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
     public Optional<Slot> findNearestAvailableSlot(VehicleType vehicleType) {
         for (Map.Entry<Integer, List<Slot>> floorSlots : slotsByFloor.entrySet()) {
             List<Slot> slots = floorSlots.getValue();

@@ -37,7 +37,7 @@ public final class Slot {
             throw new ParkingLotV2Exception("Slot is not occupied by:" + id);
         }
         this.occupiedId = null;
-        this.available = false;
+        this.available = true;
     }
 
     public boolean isSupported(VehicleType vehicleType) {

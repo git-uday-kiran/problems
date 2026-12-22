@@ -30,7 +30,7 @@ public class Main {
 
             tryIt(() -> lot.park(VehicleType.BIKE));
             long bik2Charge = lot.unpark(bike2.id());
-            System.out.println("Bike 2 Charge : " + bik2Charge);
+            System.out.println("bik2Charge = " + bik2Charge);
 
             Receipt bike3 = lot.park(VehicleType.BIKE);
             bike3.print();
@@ -38,7 +38,9 @@ public class Main {
             int bikeFreeSlots = lot.noOfAvailableSlots(VehicleType.BIKE);
             System.out.println("bikeFreeSlots (Expect 0) = " + bikeFreeSlots);
             long bik1Charge = lot.unpark(bike1.id());
+            System.out.println("bik1Charge = " + bik1Charge);
             long bik3Charge = lot.unpark(bike3.id());
+            System.out.println("bik3Charge = " + bik3Charge);
             bikeFreeSlots = lot.noOfAvailableSlots(VehicleType.BIKE);
             System.out.println("bikeFreeSlots (Excpect 2) = " + bikeFreeSlots);
 

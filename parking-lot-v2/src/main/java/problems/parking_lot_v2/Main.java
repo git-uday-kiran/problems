@@ -2,13 +2,19 @@ package problems.parking_lot_v2;
 
 import java.time.Clock;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         System.out.println(" ---- Parking Lot V2 ---- ");
 
+//        syncTest();
+        concurrencyTest();
+    }
+
+    private static void syncTest() {
         Clock clock = Clock.systemUTC();
         SlotManager slotManager = new SlotManager();
         slotManager.registerNewSlot(1, VehicleType.BIKE);
@@ -55,7 +61,44 @@ public class Main {
             System.out.println("carFreeSlots (Expect 1) = " + carFreeSlots);
 
         });
+    }
 
+    static void concurrencyTest() throws InterruptedException {
+        int count = 1000;
+
+        Clock clock = Clock.systemUTC();
+        SlotManager slotManager = new SlotManager();
+        for (int i = 0; i < count; i++) {
+            slotManager.registerNewSlot(1, VehicleType.BIKE);
+        }
+
+        HourlyPriceCalculator priceCalculator = new HourlyPriceCalculator(Map.of(
+                VehicleType.BIKE, 100L,
+                VehicleType.CAR, 200L
+        ));
+
+        ParkingLot lot = new ParkingLot(clock, slotManager, priceCalculator);
+
+        CountDownLatch latch = new CountDownLatch(count);
+        CountDownLatch completionLatch = new CountDownLatch(count);
+
+        for (int i = 0; i < count; i++) {
+            Thread.ofPlatform().start(() -> {
+                latch.countDown();
+                try {
+                    latch.await();
+                    Receipt receipt = lot.park(VehicleType.BIKE);
+                    lot.unpark(receipt.id());
+                    completionLatch.countDown();
+                } catch (InterruptedException ignored) {
+                }
+            });
+        }
+
+        System.out.println("Submitted tasks");
+        completionLatch.await();
+        int noOfAvailableSlots = lot.noOfAvailableSlots(VehicleType.BIKE);
+        System.out.println("noOfAvailableSlots (Expect " + count + ") = " + noOfAvailableSlots);
     }
 
     static void sleep(int seconds) {

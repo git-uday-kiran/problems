@@ -21,7 +21,7 @@ public final class HourlyPriceCalculator implements PriceCalculator {
         Long hourlyPrice = hourlyPrices.get(vehicleType);
 
         long hours = duration.toHours();
-        long remainingMinutes = duration.toMillis() % TimeUnit.HOURS.convert(1, TimeUnit.MILLISECONDS);
+        long remainingMinutes = duration.toMillis() % TimeUnit.HOURS.toMillis(1);
         long priceHours = (hours == 0 && remainingMinutes == 0) ? 1 : hours + (remainingMinutes == 0 ? 0 : 1);
 
         return priceHours * hourlyPrice;

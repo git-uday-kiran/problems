@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
 public class Main {
@@ -64,11 +65,11 @@ public class Main {
     }
 
     static void concurrencyTest() throws InterruptedException {
-        int count = 1000;
+        int count = 100;
 
         Clock clock = Clock.systemUTC();
         SlotManager slotManager = new SlotManager();
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < 10; i++) {
             slotManager.registerNewSlot(1, VehicleType.BIKE);
         }
 
@@ -87,8 +88,7 @@ public class Main {
                 latch.countDown();
                 try {
                     latch.await();
-                    Receipt receipt = lot.park(VehicleType.BIKE);
-                    lot.unpark(receipt.id());
+                    tryParkBike(lot);
                     completionLatch.countDown();
                 } catch (InterruptedException ignored) {
                 }
@@ -97,8 +97,23 @@ public class Main {
 
         System.out.println("Submitted tasks");
         completionLatch.await();
-        int noOfAvailableSlots = lot.noOfAvailableSlots(VehicleType.BIKE);
-        System.out.println("noOfAvailableSlots (Expect " + count + ") = " + noOfAvailableSlots);
+        int successCount = bikeParkSuccess.get();
+        int failureCount = bikeParkFailure.get();
+        boolean result = successCount == 10 && failureCount == 90;
+
+        System.out.println("Test: " + (result ? "PASSED" : "FAILED"));
+    }
+
+    static final AtomicInteger bikeParkSuccess = new AtomicInteger(0);
+    static final AtomicInteger bikeParkFailure = new AtomicInteger(0);
+
+    static void tryParkBike(ParkingLot lot) {
+        try {
+            lot.park(VehicleType.BIKE);
+            bikeParkSuccess.incrementAndGet();
+        } catch (ParkingLotV2Exception exception) {
+            bikeParkFailure.incrementAndGet();
+        }
     }
 
     static void sleep(int seconds) {

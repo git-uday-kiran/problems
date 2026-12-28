@@ -11,10 +11,10 @@ public class Main {
         ZonedDateTime dateTime = ZonedDateTime.now();
         printDateTime(dateTime);
 
-        ScheduleInfo schedule1 = new ScheduleInfo(dateTime.plusSeconds(5));
-        ScheduleInfo schedule2 = new ScheduleInfo(dateTime.plusSeconds(5));
-        ScheduleInfo schedule3 = new ScheduleInfo(dateTime.plusSeconds(6));
-        ScheduleInfo schedule4 = new ScheduleInfo(dateTime.plusSeconds(10));
+        ScheduleInfo schedule1 = new ScheduleInfo(dateTime.plusSeconds(5).toInstant());
+        ScheduleInfo schedule2 = new ScheduleInfo(dateTime.plusSeconds(5).toInstant());
+        ScheduleInfo schedule3 = new ScheduleInfo(dateTime.plusSeconds(6).toInstant());
+        ScheduleInfo schedule4 = new ScheduleInfo(dateTime.plusSeconds(10).toInstant());
 
         executor.schedule(schedule1);
         executor.schedule(schedule2);

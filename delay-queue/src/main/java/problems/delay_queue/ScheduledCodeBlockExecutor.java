@@ -1,15 +1,12 @@
 package problems.delay_queue;
 
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.DelayQueue;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
 
+@SuppressWarnings({"FieldCanBeLocal", "ResultOfMethodCallIgnored"})
 public final class ScheduledCodeBlockExecutor {
 
     private final Runnable action;
-    @SuppressWarnings("FieldCanBeLocal")
     private final ExecutorService executorService;
     private final Set<ScheduleInfo> uniqueDelayedScheduleInfos;
     private final DelayQueue<ScheduleInfo> delayedScheduleInfos;
@@ -29,7 +26,16 @@ public final class ScheduledCodeBlockExecutor {
                 Thread.currentThread().interrupt();
             }
         });
-        Runtime.getRuntime().addShutdownHook(new Thread(this.executorService::shutdownNow));
+
+
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            executorService.shutdownNow();
+            try {
+                executorService.awaitTermination(10, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+        }));
     }
 
     public void schedule(ScheduleInfo scheduleInfo) {

@@ -49,8 +49,8 @@ public final class ScheduledCodeBlockExecutor {
         uniqueDelayedScheduleInfos.remove(scheduleInfo);
         try {
             runAction();
-        } catch (RuntimeException exception) {
-            System.out.println("Scheduled action failed, info: " + scheduleInfo + ", Exception:" + exception.getMessage());
+        } catch (Throwable throwable) {
+            System.out.println("Scheduled action failed, info: " + scheduleInfo + ", Throwable:" + throwable.getMessage());
         }
     }
 

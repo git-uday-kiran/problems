@@ -24,8 +24,9 @@ public class Main {
         TimeUnit.SECONDS.sleep(30);
     }
 
-    private static void executorCode() {
+    private static void executorCode(ScheduleInfo info) {
         System.out.println(" --- CODE BLOCK ---");
+        System.out.println("Info: " + info);
         ZonedDateTime dateTime = ZonedDateTime.now();
         printDateTime(dateTime);
     }

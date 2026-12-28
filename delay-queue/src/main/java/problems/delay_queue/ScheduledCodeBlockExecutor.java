@@ -2,16 +2,17 @@ package problems.delay_queue;
 
 import java.util.Set;
 import java.util.concurrent.*;
+import java.util.function.Consumer;
 
 @SuppressWarnings({"FieldCanBeLocal", "ResultOfMethodCallIgnored"})
 public final class ScheduledCodeBlockExecutor {
 
-    private final Runnable action;
+    private final Consumer<ScheduleInfo> action;
     private final ExecutorService executorService;
     private final Set<ScheduleInfo> uniqueDelayedScheduleInfos;
     private final DelayQueue<ScheduleInfo> delayedScheduleInfos;
 
-    public ScheduledCodeBlockExecutor(Runnable action) {
+    public ScheduledCodeBlockExecutor(Consumer<ScheduleInfo> action) {
         this.action = action;
         this.executorService = Executors.newSingleThreadExecutor();
         this.uniqueDelayedScheduleInfos = ConcurrentHashMap.newKeySet();
@@ -48,13 +49,13 @@ public final class ScheduledCodeBlockExecutor {
         ScheduleInfo scheduleInfo = delayedScheduleInfos.take();
         uniqueDelayedScheduleInfos.remove(scheduleInfo);
         try {
-            runAction();
+            runAction(scheduleInfo);
         } catch (Throwable throwable) {
             System.out.println("Scheduled action failed, info: " + scheduleInfo + ", Throwable:" + throwable.getMessage());
         }
     }
 
-    private void runAction() {
-        action.run();
+    private void runAction(ScheduleInfo scheduleInfo) {
+        this.action.accept(scheduleInfo);
     }
 }

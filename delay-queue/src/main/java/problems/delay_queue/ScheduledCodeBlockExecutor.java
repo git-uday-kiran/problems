@@ -47,10 +47,10 @@ public final class ScheduledCodeBlockExecutor {
 
     private void run() throws InterruptedException {
         ScheduleInfo scheduleInfo = delayedScheduleInfos.take();
-        uniqueDelayedScheduleInfos.remove(scheduleInfo);
         try {
             runAction(scheduleInfo);
         } catch (Throwable throwable) {
+            uniqueDelayedScheduleInfos.remove(scheduleInfo);
             System.out.println("Scheduled action failed, info: " + scheduleInfo + ", Throwable:" + throwable.getMessage());
         }
     }

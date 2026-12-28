@@ -1,5 +1,6 @@
 package problems.delay_queue;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.util.concurrent.Delayed;
@@ -16,9 +17,6 @@ public record ScheduleInfo(ZonedDateTime runAt) implements Delayed {
 
     @Override
     public long getDelay(TimeUnit unit) {
-        long nowEpoch = Instant.now().toEpochMilli();
-        long runAtEpoch = runAt.toInstant().toEpochMilli();
-        long delay = (runAtEpoch - nowEpoch);
-        return unit.convert(delay, TimeUnit.MILLISECONDS);
+        return unit.convert(Duration.between(Instant.now(), this.runAt));
     }
 }

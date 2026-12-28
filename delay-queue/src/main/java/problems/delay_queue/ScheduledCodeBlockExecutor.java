@@ -6,9 +6,10 @@ import java.util.concurrent.DelayQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public final class ScheduledCodeBlockExecutor implements AutoCloseable {
+public final class ScheduledCodeBlockExecutor {
 
     private final Runnable action;
+    @SuppressWarnings("FieldCanBeLocal")
     private final ExecutorService executorService;
     private final Set<ScheduleInfo> uniqueDelayedScheduleInfos;
     private final DelayQueue<ScheduleInfo> delayedScheduleInfos;
@@ -31,25 +32,23 @@ public final class ScheduledCodeBlockExecutor implements AutoCloseable {
         Runtime.getRuntime().addShutdownHook(new Thread(this.executorService::shutdownNow));
     }
 
-    public boolean schedule(ScheduleInfo scheduleInfo) {
-        return uniqueDelayedScheduleInfos.add(scheduleInfo) && delayedScheduleInfos.offer(scheduleInfo);
+    public void schedule(ScheduleInfo scheduleInfo) {
+        if (uniqueDelayedScheduleInfos.add(scheduleInfo)) {
+            delayedScheduleInfos.offer(scheduleInfo);
+        }
     }
 
     private void run() throws InterruptedException {
         ScheduleInfo scheduleInfo = delayedScheduleInfos.take();
+        uniqueDelayedScheduleInfos.remove(scheduleInfo);
         try {
             runAction();
-        } finally {
-            uniqueDelayedScheduleInfos.remove(scheduleInfo);
+        } catch (RuntimeException exception) {
+            System.out.println("Scheduled action failed, info: " + scheduleInfo + ", Exception:" + exception.getMessage());
         }
     }
 
     private void runAction() {
         action.run();
-    }
-
-    @Override
-    public void close() {
-        this.executorService.close();
     }
 }
